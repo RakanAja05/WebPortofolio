@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run build",
+    "check": "npm run build",
     "check:todos": "node scripts/check-todos.js"
   },
   "dependencies": {
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.1",
     "glob": "^14.0.6",

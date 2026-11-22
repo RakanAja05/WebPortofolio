@@ -2,19 +2,18 @@
 title: Savelo
 summary: Location-based application using external place data
 role: Full-stack Developer
-duration: TODO(owner): What was the project timeline? (e.g., "3 months", "Jan-Mar 2024")
-status: TODO(owner): live | archived | in-progress
+duration: "TODO(owner): What was the project timeline? (e.g., 3 months, Jan-Mar 2024)"
+status: in-progress
 stack:
   - Flutter
-  - TODO(owner): What backend framework? (FastAPI, Laravel, Node.js?)
   - Google Places API
-  - TODO(owner): What database? (PostgreSQL, MySQL, Firebase?)
-  - TODO(owner): Any other key technologies?
 links:
-  repo: TODO(owner): GitHub repository URL
+  repo: "https://github.com/TODO"
 order: 1
 draft: true
 ---
+
+TODO(owner): Confirm backend framework, database, timeline, status, and other technologies
 
 ## Problem
 

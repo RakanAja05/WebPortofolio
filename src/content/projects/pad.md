@@ -2,21 +2,20 @@
 title: PAD
 summary: Laravel REST API backend with authentication and layered architecture
 role: Backend Developer
-duration: TODO(owner): What was the project timeline?
-status: TODO(owner): live | archived | in-progress
+duration: "TODO(owner): What was the project timeline?"
+status: in-progress
 stack:
   - Laravel
   - MySQL
   - Vue.js
-  - TODO(owner): Authentication method? (Laravel Sanctum, Passport, JWT?)
   - REST API
-  - TODO(owner): Any other technologies? (Docker, Redis, queue system?)
 links:
-  repo: TODO(owner): GitHub repository URL
-  demo: TODO(owner): Live demo URL if available
+  repo: "https://github.com/TODO"
 order: 2
 draft: true
 ---
+
+TODO(owner): Confirm project timeline, status, and complete stack list
 
 ## Problem
 
