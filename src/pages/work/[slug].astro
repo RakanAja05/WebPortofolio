@@ -1,0 +1,304 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content, headings } = await project.render();
+
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
+const sortedProjects = allProjects.sort((a, b) => a.data.order - b.data.order);
+const currentIndex = sortedProjects.findIndex((p) => p.slug === project.slug);
+const prevProject = currentIndex > 0 ? sortedProjects[currentIndex - 1] : null;
+const nextProject = currentIndex < sortedProjects.length - 1 ? sortedProjects[currentIndex + 1] : null;
+---
+
+<BaseLayout title={`${project.data.title} - Rakan Hibrizi`} description={project.data.summary}>
+  <article class="project">
+    <div class="container">
+      <header class="project-header">
+        <h1>{project.data.title}</h1>
+        <p class="summary">{project.data.summary}</p>
+        
+        <div class="meta">
+          <div class="meta-item">
+            <span class="meta-label">Role</span>
+            <span>{project.data.role}</span>
+          </div>
+          {project.data.team && (
+            <div class="meta-item">
+              <span class="meta-label">Team</span>
+              <span>{project.data.team}</span>
+            </div>
+          )}
+          <div class="meta-item">
+            <span class="meta-label">Duration</span>
+            <span>{project.data.duration}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Status</span>
+            <span class="status" data-status={project.data.status}>{project.data.status}</span>
+          </div>
+        </div>
+        
+        <div class="stack-tags">
+          {project.data.stack.map((tech) => (
+            <span class="stack-tag">{tech}</span>
+          ))}
+        </div>
+        
+        {project.data.links && (
+          <div class="project-links">
+            {project.data.links.repo && (
+              <a href={project.data.links.repo} target="_blank" rel="noopener" class="project-link">
+                Repository
+              </a>
+            )}
+            {project.data.links.demo && (
+              <a href={project.data.links.demo} target="_blank" rel="noopener" class="project-link">
+                Live Demo
+              </a>
+            )}
+            {project.data.links.docs && (
+              <a href={project.data.links.docs} target="_blank" rel="noopener" class="project-link">
+                Documentation
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+      
+      {headings.length > 0 && (
+        <nav class="toc">
+          <p class="toc-title">Contents</p>
+          <ul>
+            {headings.filter((h) => h.depth === 2).map((heading) => (
+              <li>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      
+      <div class="prose">
+        <Content />
+      </div>
+      
+      {(prevProject || nextProject) && (
+        <nav class="project-nav">
+          {prevProject && (
+            <a href={`/work/${prevProject.slug}`} class="project-nav-link prev">
+              <span class="nav-label">Previous</span>
+              <span class="nav-title">{prevProject.data.title}</span>
+            </a>
+          )}
+          {nextProject && (
+            <a href={`/work/${nextProject.slug}`} class="project-nav-link next">
+              <span class="nav-label">Next</span>
+              <span class="nav-title">{nextProject.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: var(--width-prose);
+    margin: 0 auto;
+    padding: var(--space-4xl) var(--space-xl);
+  }
+  
+  .project-header {
+    margin-bottom: var(--space-3xl);
+  }
+  
+  .project-header h1 {
+    font-size: var(--text-4xl);
+    margin-bottom: var(--space-md);
+  }
+  
+  .summary {
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-xl);
+  }
+  
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+  }
+  
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+  
+  .status {
+    text-transform: capitalize;
+  }
+  
+  .status[data-status='live'] {
+    color: #10b981;
+  }
+  
+  .status[data-status='archived'] {
+    color: var(--color-text-muted);
+  }
+  
+  .status[data-status='in-progress'] {
+    color: #f59e0b;
+  }
+  
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+  }
+  
+  .stack-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  
+  .project-links {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+  
+  .project-link {
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    transition: border-color var(--transition-fast);
+  }
+  
+  .project-link:hover {
+    border-color: var(--color-accent);
+  }
+  
+  .toc {
+    padding: var(--space-lg);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3xl);
+  }
+  
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+  }
+  
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  
+  .toc a {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+  
+  .prose {
+    margin-bottom: var(--space-4xl);
+  }
+  
+  .prose :global(h2) {
+    margin-top: var(--space-3xl);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .prose :global(h3) {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+  }
+  
+  .prose :global(p) {
+    margin-bottom: var(--space-lg);
+  }
+  
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-bottom: var(--space-lg);
+    padding-left: var(--space-xl);
+  }
+  
+  .prose :global(li) {
+    margin-bottom: var(--space-sm);
+  }
+  
+  .project-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-lg);
+    padding-top: var(--space-3xl);
+    border-top: 1px solid var(--color-border);
+  }
+  
+  .project-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast);
+  }
+  
+  .project-nav-link:hover {
+    border-color: var(--color-accent);
+  }
+  
+  .project-nav-link.next {
+    text-align: right;
+    margin-left: auto;
+  }
+  
+  .nav-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+  
+  .nav-title {
+    font-weight: 500;
+  }
+</style>

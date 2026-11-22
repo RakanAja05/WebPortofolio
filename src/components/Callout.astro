@@ -1,0 +1,48 @@
+---
+interface Props {
+  type?: 'info' | 'warning' | 'success';
+  title?: string;
+}
+
+const { type = 'info', title } = Astro.props;
+---
+
+<aside class="callout" data-type={type}>
+  {title && <p class="callout-title">{title}</p>}
+  <div class="callout-content">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    padding: var(--space-lg);
+    border-left: 3px solid;
+    border-radius: var(--radius-md);
+    margin: var(--space-xl) 0;
+  }
+  
+  .callout[data-type='info'] {
+    background: var(--color-surface);
+    border-color: var(--color-accent);
+  }
+  
+  .callout[data-type='warning'] {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: #f59e0b;
+  }
+  
+  .callout[data-type='success'] {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+  }
+  
+  .callout-title {
+    font-weight: 600;
+    margin-bottom: var(--space-sm);
+  }
+  
+  .callout-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>
