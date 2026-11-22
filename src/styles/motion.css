@@ -1,6 +1,12 @@
-/* Motion animations - CSS-first approach */
+/* Motion animations - CSS-first approach with replay capability */
 
-/* Hero load-in animation - played once on page load */
+/* Tunable replay parameters */
+:root {
+  --replay-travel: 24px;
+  --replay-duration: 600ms;
+}
+
+/* Hero load-in animation - replays when scrolling back to top */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -71,18 +77,39 @@
   transform: translateY(20px);
 }
 
-/* Scroll reveal for individual elements */
+/* Hero reset state - when scrolled out of view */
+.js .hero.is-reset .label,
+.js .hero.is-reset .status-pill,
+.js .hero.is-reset h1,
+.js .hero.is-reset .hero-text,
+.js .hero.is-reset .tags,
+.js .hero.is-reset .cta-group,
+.js .hero.is-reset .hero-meta,
+.js .hero.is-reset .location,
+.js .hero.is-reset .profile-card {
+  animation: none;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Scroll reveal for individual elements - replays on re-entry */
 .js .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), 
-              transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 80ms);
+  transform: translateY(var(--replay-travel));
+  transition: none;
 }
 
 .js .reveal.revealed {
   opacity: 1;
   transform: translateY(0);
+  transition: opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1), 
+              transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Direction-aware entrance */
+html[data-scroll-dir="up"] .js .reveal {
+  transform: translateY(calc(var(--replay-travel) * -1));
 }
 
 /* Status pill with ping ring animation */
@@ -290,10 +317,24 @@ header.scrolled {
   .js .hero .cta-group,
   .js .hero .hero-meta,
   .js .hero .status-pill,
-  .js .hero .location {
+  .js .hero .location,
+  .js .hero .profile-card {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
+  }
+  
+  .js .hero.is-reset .label,
+  .js .hero.is-reset h1,
+  .js .hero.is-reset .hero-text,
+  .js .hero.is-reset .tags,
+  .js .hero.is-reset .cta-group,
+  .js .hero.is-reset .hero-meta,
+  .js .hero.is-reset .status-pill,
+  .js .hero.is-reset .location,
+  .js .hero.is-reset .profile-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
   
   .js .reveal {
@@ -301,7 +342,7 @@ header.scrolled {
     transform: none !important;
   }
   
-  .status-dot {
+  .status-dot::after {
     animation: none !important;
   }
   
@@ -309,9 +350,13 @@ header.scrolled {
     transition: none !important;
   }
   
-  .profile-card .line {
+  .js .profile-card .line {
     opacity: 1 !important;
     animation: none !important;
+  }
+  
+  .js .hero.is-reset .profile-card .line {
+    opacity: 1 !important;
   }
   
   .profile-card .caret {
@@ -319,7 +364,8 @@ header.scrolled {
     opacity: 1 !important;
   }
   
-  .highlight::after {
+  .js .highlight::after,
+  .js .hero.is-reset .highlight::after {
     animation: none !important;
     background-size: 100% 100% !important;
   }

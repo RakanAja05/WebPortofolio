@@ -110,57 +110,155 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
         }, 300);
       });
       
-      // Improved scroll reveal with stagger
+      // Replay-capable scroll reveal with two-observer system
       if ('IntersectionObserver' in window) {
-        const revealObserver = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('revealed');
-              revealObserver.unobserve(entry.target);
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        
+        // Skip all observers if user prefers reduced motion
+        if (!prefersReducedMotion) {
+          // Track scroll direction for direction-aware entrance
+          let lastScrollY = window.scrollY;
+          let ticking = false;
+          
+          const updateScrollDirection = () => {
+            const currentScrollY = window.scrollY;
+            const direction = currentScrollY > lastScrollY ? 'down' : 'up';
+            document.documentElement.setAttribute('data-scroll-dir', direction);
+            lastScrollY = currentScrollY;
+            ticking = false;
+          };
+          
+          window.addEventListener('scroll', () => {
+            if (!ticking) {
+              window.requestAnimationFrame(updateScrollDirection);
+              ticking = true;
             }
+          }, { passive: true });
+          
+          // Two-observer system for replay reveals
+          const revealTimers = new WeakMap();
+          
+          // Enter observer: triggers reveal after debounce
+          const enterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                // Clear any existing timer
+                const existingTimer = revealTimers.get(entry.target);
+                if (existingTimer) clearTimeout(existingTimer);
+                
+                // Add revealed class after debounce (prevents fast-scroll artifacts)
+                const timer = setTimeout(() => {
+                  entry.target.classList.add('revealed');
+                  revealTimers.delete(entry.target);
+                }, 80);
+                
+                revealTimers.set(entry.target, timer);
+              } else {
+                // Element left before timer fired - cancel reveal
+                const timer = revealTimers.get(entry.target);
+                if (timer) {
+                  clearTimeout(timer);
+                  revealTimers.delete(entry.target);
+                }
+              }
+            });
+          }, {
+            threshold: 0,
+            rootMargin: '0px 0px -8% 0px'
           });
-        }, {
-          threshold: 0.15,
-          rootMargin: '0px 0px -8% 0px'
-        });
-        
-        // Reveal section headers
-        document.querySelectorAll('.section-header').forEach(el => {
-          el.classList.add('reveal');
-          revealObserver.observe(el);
-        });
-        
-        // Reveal project cards with stagger
-        document.querySelectorAll('.project-card').forEach((el, i) => {
-          el.style.setProperty('--i', Math.min(i, 6));
-          el.classList.add('reveal');
-          revealObserver.observe(el);
-        });
-        
-        // Reveal stack groups with stagger
-        document.querySelectorAll('.stack-group').forEach((el, i) => {
-          el.style.setProperty('--i', Math.min(i, 6));
-          el.classList.add('reveal');
-          revealObserver.observe(el);
-        });
-        
-        // Reveal about blocks with stagger
-        document.querySelectorAll('.about-prose, .about-panel').forEach((el, i) => {
-          el.style.setProperty('--i', i);
-          el.classList.add('reveal');
-          revealObserver.observe(el);
-        });
-        
-        // Reveal contact panel
-        const contactPanel = document.querySelector('.contact-panel');
-        if (contactPanel) {
-          contactPanel.classList.add('reveal');
-          revealObserver.observe(contactPanel);
+          
+          // Exit observer: removes revealed class when completely out of viewport
+          const exitObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) {
+                // Cancel any pending timer
+                const timer = revealTimers.get(entry.target);
+                if (timer) {
+                  clearTimeout(timer);
+                  revealTimers.delete(entry.target);
+                }
+                
+                // Remove revealed class (instant reset while off-screen)
+                entry.target.classList.remove('revealed');
+              }
+            });
+          }, {
+            threshold: 0,
+            rootMargin: '0px'
+          });
+          
+          // Observe all revealable elements with both observers
+          const observeElement = (el) => {
+            el.classList.add('reveal');
+            enterObserver.observe(el);
+            exitObserver.observe(el);
+          };
+          
+          // Reveal section headers
+          document.querySelectorAll('.section-header').forEach(observeElement);
+          
+          // Reveal project cards with stagger
+          document.querySelectorAll('.project-card').forEach((el, i) => {
+            el.style.setProperty('--i', Math.min(i, 6));
+            observeElement(el);
+          });
+          
+          // Reveal stack groups with stagger
+          document.querySelectorAll('.stack-group').forEach((el, i) => {
+            el.style.setProperty('--i', Math.min(i, 6));
+            observeElement(el);
+          });
+          
+          // Reveal about blocks with stagger
+          document.querySelectorAll('.about-prose, .about-panel').forEach((el, i) => {
+            el.style.setProperty('--i', i);
+            observeElement(el);
+          });
+          
+          // Reveal contact panel
+          const contactPanel = document.querySelector('.contact-panel');
+          if (contactPanel) {
+            observeElement(contactPanel);
+          }
+          
+          // Hero replay observer
+          const hero = document.querySelector('.hero');
+          if (hero) {
+            const heroExitObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                  // Hero completely out of viewport - add reset state
+                  hero.classList.add('is-reset');
+                }
+              });
+            }, {
+              threshold: 0,
+              rootMargin: '0px'
+            });
+            
+            const heroEnterObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  // Hero entering viewport - remove reset to restart animations
+                  hero.classList.remove('is-reset');
+                }
+              });
+            }, {
+              threshold: 0,
+              rootMargin: '0px 0px -8% 0px'
+            });
+            
+            heroExitObserver.observe(hero);
+            heroEnterObserver.observe(hero);
+          }
+        } else {
+          // Reduced motion: immediately reveal all, no observers
+          document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
         }
         
-        // Header scroll state
+        // Header scroll state (independent of reduced motion)
         const header = document.querySelector('header');
-        let ticking = false;
+        let headerTicking = false;
         
         const updateHeader = () => {
           if (window.scrollY > 50) {
@@ -168,13 +266,13 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
           } else {
             header?.classList.remove('scrolled');
           }
-          ticking = false;
+          headerTicking = false;
         };
         
         window.addEventListener('scroll', () => {
-          if (!ticking) {
+          if (!headerTicking) {
             window.requestAnimationFrame(updateHeader);
-            ticking = true;
+            headerTicking = true;
           }
         }, { passive: true });
         
