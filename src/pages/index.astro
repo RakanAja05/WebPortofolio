@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PersonSchema from '../components/PersonSchema.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { stack } from '../data/stack';
 import { getVisibleProjects } from '../lib/content';
 
@@ -49,30 +50,24 @@ const isDev = import.meta.env.DEV;
         <p class="section-intro">Projects are currently in draft mode. Check back soon.</p>
       ) : (
         <div class="project-grid">
-          {projects.map((project) => (
-            <article class="project-card">
-              {project.data.draft && isDev && (
-                <span class="badge badge-draft">Draft</span>
-              )}
-              <h3>
-                <a href={`/work/${project.id}`}>{project.data.title}</a>
-              </h3>
-              <p class="project-summary">{project.data.summary}</p>
-              <div class="project-meta">
-                <span class="meta-label">{project.data.role}</span>
-                <span class="meta-separator">·</span>
-                <span class="meta-label">{project.data.duration}</span>
-              </div>
-              <div class="project-tags">
-                {project.data.stack.slice(0, 4).map((tech) => (
-                  <span class="tag">{tech}</span>
-                ))}
-                {project.data.stack.length > 4 && (
-                  <span class="tag">+{project.data.stack.length - 4}</span>
-                )}
-              </div>
-            </article>
-          ))}
+          {projects.map((project, _idx) => {
+            const highlights = project.data.highlights && project.data.highlights.length > 0
+              ? project.data.highlights
+              : project.data.stack.slice(0, 4);
+            
+            return (
+              <ProjectCard
+                title={project.data.title}
+                summary={project.data.summary}
+                role={project.data.role}
+                duration={project.data.duration}
+                slug={project.id}
+                highlights={highlights}
+                index={project.data.order}
+                isDraft={project.data.draft && isDev}
+              />
+            );
+          })}
         </div>
       )}
     </div>
@@ -267,6 +262,16 @@ const isDev = import.meta.env.DEV;
   .about,
   .contact {
     padding: var(--space-4xl) 0;
+  }
+  
+  .work h2 {
+    margin-bottom: var(--space-xl);
+  }
+  
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-lg);
   }
   
   .section-intro {
