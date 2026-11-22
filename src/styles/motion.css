@@ -4,6 +4,11 @@
 :root {
   --replay-travel: 24px;
   --replay-duration: 600ms;
+  --enter-y: var(--replay-travel);
+}
+
+html[data-scroll-dir="up"] {
+  --enter-y: calc(var(--replay-travel) * -1);
 }
 
 /* Hero load-in animation - replays when scrolling back to top */
@@ -18,6 +23,11 @@
   }
 }
 
+.js .hero .hero-identity .portrait {
+  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 0ms;
+}
+
 .js .hero .label {
   animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: 0ms;
@@ -25,7 +35,7 @@
 
 .js .hero .status-pill {
   animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 80ms;
+  animation-delay: 0ms;
 }
 
 .js .hero h1 {
@@ -64,6 +74,7 @@
 }
 
 /* Initial hidden state only with JS */
+.js .hero .hero-identity .portrait,
 .js .hero .label,
 .js .hero .status-pill,
 .js .hero h1,
@@ -78,6 +89,7 @@
 }
 
 /* Hero reset state - when scrolled out of view */
+.js .hero.is-reset .hero-identity .portrait,
 .js .hero.is-reset .label,
 .js .hero.is-reset .status-pill,
 .js .hero.is-reset h1,
@@ -95,7 +107,7 @@
 /* Scroll reveal for individual elements - replays on re-entry */
 .js .reveal {
   opacity: 0;
-  transform: translateY(var(--replay-travel));
+  transform: translateY(var(--enter-y));
   transition: none;
 }
 
@@ -105,11 +117,6 @@
   transition: opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1), 
               transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(var(--i, 0) * 80ms);
-}
-
-/* Direction-aware entrance */
-html[data-scroll-dir="up"] .js .reveal {
-  transform: translateY(calc(var(--replay-travel) * -1));
 }
 
 /* Status pill with ping ring animation */
@@ -158,7 +165,8 @@ html[data-scroll-dir="up"] .js .reveal {
 @media (hover: hover) and (pointer: fine) {
   .project-card {
     position: relative;
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), 
+    /* Use individual translate property to avoid conflict with reveal transform */
+    transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1), 
                 border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -185,7 +193,7 @@ html[data-scroll-dir="up"] .js .reveal {
   }
   
   .project-card:hover {
-    transform: translateY(-4px);
+    translate: 0 -4px;
     border-color: var(--color-accent);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 12%, transparent);
   }
@@ -310,6 +318,7 @@ header.scrolled {
   }
   
   /* Make content immediately visible */
+  .js .hero .hero-identity .portrait,
   .js .hero .label,
   .js .hero h1,
   .js .hero .hero-text,
@@ -324,6 +333,7 @@ header.scrolled {
     animation: none !important;
   }
   
+  .js .hero.is-reset .hero-identity .portrait,
   .js .hero.is-reset .label,
   .js .hero.is-reset h1,
   .js .hero.is-reset .hero-text,

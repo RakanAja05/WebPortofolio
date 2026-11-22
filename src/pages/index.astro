@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PersonSchema from '../components/PersonSchema.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Portrait from '../components/Portrait.astro';
 import { stack } from '../data/stack';
 import { getVisibleProjects } from '../lib/content';
 
@@ -18,10 +19,15 @@ const isDev = import.meta.env.DEV;
     <div class="hero-bg"></div>
     <div class="container hero-container">
       <div class="hero-content">
-        <p class="label">Software Engineering Student, UGM</p>
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          <span>Open to internships</span>
+        <div class="hero-identity">
+          <Portrait variant="avatar" />
+          <div class="hero-identity-text">
+            <p class="label">Software Engineering Student, UGM</p>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              <span>Open to internships</span>
+            </div>
+          </div>
         </div>
         <h1>Software engineering student building <span class="highlight">backend systems</span>.</h1>
         <p class="hero-text">
@@ -141,13 +147,16 @@ const isDev = import.meta.env.DEV;
         <div class="section-line"></div>
       </div>
       <div class="about-layout">
-        <div class="about-prose">
-          <p>
+        <div class="about-column">
+          <Portrait variant="portrait" />
+          <div class="about-prose">
+            <p>
             I'm a Software Engineering student at Universitas Gadjah Mada, focused on backend architecture, database engineering, and building systems that handle real data and real users.
           </p>
           <p>
             I approach engineering problems by first understanding the constraints—budget, time, scale—then choosing the simplest solution that works. I believe in writing code that's easy to change, because requirements always evolve. My focus is on building systems that solve real problems for real users, not over-engineering for hypothetical futures.
           </p>
+          </div>
         </div>
         <div class="about-panel">
           <div class="about-block">
@@ -233,11 +242,25 @@ const isDev = import.meta.env.DEV;
     }
   }
   
+  .hero-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+  
+  .hero-identity-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+  
   .label {
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
-    margin-bottom: var(--space-md);
+    margin-bottom: 0;
   }
   
   .hero h1 {
@@ -510,7 +533,14 @@ const isDev = import.meta.env.DEV;
   @media (min-width: 900px) {
     .about-layout {
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: start;
     }
+  }
+  
+  .about-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
   }
   
   .about-prose {
