@@ -1,9 +1,9 @@
 ---
-title: PAD2 Lazuardy - Platform Bimbingan Belajar
-summary: REST API backend untuk platform bimbel online dengan Laravel Sanctum authentication, payment gateway Xendit, dan arsitektur service-controller layer
+title: "PAD2 Lazuardy: Online Tutoring Platform"
+summary: "REST API backend for an online tutoring platform with Sanctum authentication, Xendit payments, and a service-controller architecture."
 role: Backend Developer
 team: Tim 5 orang (2 backend, 2 frontend, 1 UI/UX)
-duration: Maret - Juni 2026
+duration: Mar – Jun 2026
 status: live
 stack:
   - Laravel 12
@@ -14,6 +14,11 @@ stack:
   - OpenAPI/Swagger
   - Docker
   - REST API
+highlights:
+  - Laravel
+  - MySQL
+  - Sanctum
+  - Xendit
 links:
   repo: https://github.com/RakanAja05/PAD2_Lazuardy_BE
 order: 1

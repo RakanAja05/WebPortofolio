@@ -1,9 +1,9 @@
 ---
-title: Savelo - Budget-First Travel Planner
-summary: Platform perencanaan perjalanan berbasis budget dengan grid-based place collection, Google Places API integration, dan AI-powered itinerary generation
+title: "Savelo: Budget-First Travel Planner"
+summary: "Budget-first travel planner with grid-based place collection, Google Places API integration, and AI-powered itinerary generation."
 role: Full-stack Developer
 team: Tim 4 orang (2 backend, 1 frontend, 1 UI/UX)
-duration: Mei - Juni 2026
+duration: May – Jun 2026
 status: in-progress
 stack:
   - Laravel 13
@@ -13,6 +13,11 @@ stack:
   - Laravel Sanctum
   - Docker
   - REST API
+highlights:
+  - Laravel
+  - MySQL
+  - Google Places API
+  - Gemini
 links:
   repo: https://github.com/RakanAja05/SAVELO
 order: 2
