@@ -1,21 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
   return projects.map((project) => ({
-    params: { slug: project.slug },
+    params: { slug: project.id },
     props: { project },
   }));
 }
 
 const { project } = Astro.props;
-const { Content, headings } = await project.render();
+const { Content } = await render(project);
+const headings = [];
 
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const sortedProjects = allProjects.sort((a, b) => a.data.order - b.data.order);
-const currentIndex = sortedProjects.findIndex((p) => p.slug === project.slug);
+const currentIndex = sortedProjects.findIndex((p) => p.id === project.id);
 const prevProject = currentIndex > 0 ? sortedProjects[currentIndex - 1] : null;
 const nextProject = currentIndex < sortedProjects.length - 1 ? sortedProjects[currentIndex + 1] : null;
 ---
