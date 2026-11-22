@@ -1,0 +1,206 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('theme');
+        const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    </script>
+    
+    <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    
+    <header>
+      <nav>
+        <div class="nav-container">
+          <a href="/" class="nav-brand">Rakan Hibrizi</a>
+          <ul class="nav-links">
+            <li><a href="/#work">Work</a></li>
+            <li><a href="/#about">About</a></li>
+            <li><a href="/#contact">Contact</a></li>
+          </ul>
+          <button id="theme-toggle" aria-label="Toggle theme">
+            <span class="theme-icon">◐</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+    
+    <main id="main">
+      <slot />
+    </main>
+    
+    <footer>
+      <div class="footer-container">
+        <p>&copy; {new Date().getFullYear()} Rakan Hibrizi</p>
+        <div class="footer-links">
+          <a href="mailto:TODO@example.com">Email</a>
+          <a href="https://github.com/TODO" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/TODO" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </footer>
+    
+    <script>
+      const toggle = document.getElementById('theme-toggle');
+      
+      toggle?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+      });
+    </script>
+    
+    <style>
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+      }
+      
+      .nav-container {
+        max-width: var(--width-content);
+        margin: 0 auto;
+        padding: var(--space-lg) var(--space-xl);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-xl);
+      }
+      
+      .nav-brand {
+        font-weight: 600;
+        font-size: var(--text-lg);
+        color: var(--color-text);
+      }
+      
+      .nav-links {
+        display: flex;
+        gap: var(--space-xl);
+        list-style: none;
+        padding: 0;
+        margin: 0 auto 0 0;
+      }
+      
+      .nav-links a {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+      }
+      
+      .nav-links a:hover {
+        color: var(--color-text);
+      }
+      
+      #theme-toggle {
+        background: none;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: var(--space-sm);
+        cursor: pointer;
+        color: var(--color-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        transition: border-color var(--transition-fast);
+      }
+      
+      #theme-toggle:hover {
+        border-color: var(--color-accent);
+      }
+      
+      .theme-icon {
+        font-size: 1.25rem;
+      }
+      
+      main {
+        min-height: 60vh;
+      }
+      
+      footer {
+        margin-top: var(--space-4xl);
+        padding: var(--space-2xl) var(--space-xl);
+        border-top: 1px solid var(--color-border);
+      }
+      
+      .footer-container {
+        max-width: var(--width-content);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-lg);
+      }
+      
+      .footer-container p {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+      }
+      
+      .footer-links {
+        display: flex;
+        gap: var(--space-lg);
+      }
+      
+      .footer-links a {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+      }
+      
+      @media (max-width: 768px) {
+        .nav-container {
+          padding: var(--space-md) var(--space-lg);
+        }
+        
+        .nav-links {
+          gap: var(--space-lg);
+        }
+        
+        .footer-container {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: var(--space-md);
+        }
+      }
+    </style>
+  </body>
+</html>

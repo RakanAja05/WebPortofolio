@@ -1,16 +1,312 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { stack } from '../data/stack';
+
+const title = 'Rakan Hibrizi - Software Engineer';
+const description = 'Software engineering student building backend systems and data-driven applications.';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title={title} description={description}>
+  <section class="hero">
+    <div class="container">
+      <p class="label">Software Engineering Student, UGM</p>
+      <h1>Software engineering student building backend systems.</h1>
+      <p class="hero-text">
+        TODO(owner): Add one concrete sentence about 1-2 real projects built (e.g., "Built a location-based app processing 10K+ places and a REST API serving 500+ daily requests")
+      </p>
+      <div class="tags">
+        <span class="tag">Backend Engineering</span>
+        <span class="tag">API Design</span>
+        <span class="tag">Data Systems</span>
+      </div>
+      <div class="cta-group">
+        <a href="/#work" class="btn btn-primary">Explore my work</a>
+        <a href="/resume.pdf" class="btn btn-secondary">Resume</a>
+      </div>
+      <div class="hero-meta">
+        <a href="https://github.com/TODO" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/TODO" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:TODO@example.com">Email</a>
+      </div>
+      <p class="location">Yogyakarta, Indonesia</p>
+    </div>
+  </section>
+
+  <section id="work" class="work">
+    <div class="container">
+      <h2>Selected Work</h2>
+      <p class="section-intro">Projects are currently in draft mode. Check back soon.</p>
+      <!-- Project cards will be rendered here once published -->
+    </div>
+  </section>
+
+  <section class="stack-section">
+    <div class="container">
+      <h2>Stack</h2>
+      <div class="stack-grid">
+        {stack.map((group) => (
+          <div class="stack-group">
+            <h3 class="stack-title">{group.title}</h3>
+            <ul class="stack-list">
+              {group.items.map((item) => (
+                <li>
+                  {item.name}
+                  {item.usedIn && item.usedIn.length > 0 && (
+                    <span class="used-in">
+                      {item.usedIn.map((slug) => (
+                        <a href={`/work/${slug}`}>{slug}</a>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="container prose">
+      <h2>About</h2>
+      <p>
+        I'm a Software Engineering student at Universitas Gadjah Mada, focused on backend architecture, database engineering, and building systems that handle real data and real users.
+      </p>
+      <p>
+        TODO(owner): Add a second paragraph about your engineering approach or what drives your work (keep it concrete and specific, avoid generic statements about "passion").
+      </p>
+      
+      <div class="about-grid">
+        <div class="about-block">
+          <h3>Background</h3>
+          <p>D-IV Software Engineering Technology (TRPL), Universitas Gadjah Mada</p>
+        </div>
+        
+        <div class="about-block">
+          <h3>Achievements</h3>
+          <ul>
+            <li>1st place, TRPL UGM Internal Competitive Programming Competition</li>
+            <li>2nd place, TRPL UGM Internal Competitive Programming Competition (previous year)</li>
+            <li>Vice Head of Competitive Programming Division, Komatik</li>
+          </ul>
+        </div>
+        
+        <div class="about-block">
+          <h3>Current Interests</h3>
+          <p>Backend architecture, database engineering, data processing, AI-powered applications</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container prose">
+      <h2>Contact</h2>
+      <p>
+        Open to software engineering internships and technical collaboration. Reach out via email or connect on LinkedIn.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:TODO@example.com" class="btn btn-primary">Email</a>
+        <a href="https://github.com/TODO" target="_blank" rel="noopener" class="btn btn-secondary">GitHub</a>
+        <a href="https://linkedin.com/in/TODO" target="_blank" rel="noopener" class="btn btn-secondary">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: var(--width-content);
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+  }
+  
+  .prose {
+    max-width: var(--width-prose);
+  }
+  
+  .hero {
+    padding: var(--space-4xl) 0;
+  }
+  
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+  }
+  
+  .hero h1 {
+    font-size: var(--text-5xl);
+    margin-bottom: var(--space-lg);
+    max-width: 20ch;
+  }
+  
+  .hero-text {
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-xl);
+    max-width: 60ch;
+  }
+  
+  .tags {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap;
+  }
+  
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+  }
+  
+  .cta-group {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    display: inline-block;
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    text-align: center;
+  }
+  
+  .btn-primary {
+    background: var(--color-accent);
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    background: var(--color-accent-hover);
+    color: white;
+  }
+  
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+  
+  .btn-secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  
+  .hero-meta {
+    display: flex;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: var(--text-sm);
+  }
+  
+  .location {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  
+  .work,
+  .stack-section,
+  .about,
+  .contact {
+    padding: var(--space-4xl) 0;
+  }
+  
+  .section-intro {
+    color: var(--color-text-muted);
+    margin-top: var(--space-md);
+  }
+  
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-2xl);
+    margin-top: var(--space-xl);
+  }
+  
+  .stack-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+    font-weight: 500;
+  }
+  
+  .stack-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+  
+  .stack-list li {
+    color: var(--color-text);
+    font-size: var(--text-base);
+  }
+  
+  .used-in {
+    margin-left: var(--space-sm);
+    font-size: var(--text-xs);
+  }
+  
+  .used-in a {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--color-text-muted);
+    margin-left: var(--space-xs);
+  }
+  
+  .about-grid {
+    display: grid;
+    gap: var(--space-2xl);
+    margin-top: var(--space-xl);
+  }
+  
+  .about-block h3 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-md);
+  }
+  
+  .about-block ul {
+    list-style: disc;
+    padding-left: var(--space-lg);
+  }
+  
+  .about-block li {
+    margin-bottom: var(--space-sm);
+  }
+  
+  .contact-links {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+    flex-wrap: wrap;
+  }
+  
+  @media (max-width: 768px) {
+    .hero h1 {
+      font-size: var(--text-3xl);
+    }
+    
+    .hero-text {
+      font-size: var(--text-lg);
+    }
+    
+    .stack-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+  }
+</style>
