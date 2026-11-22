@@ -113,7 +113,7 @@ button {
   left: var(--space-md);
   padding: var(--space-sm) var(--space-md);
   background: var(--color-accent);
-  color: white;
+  color: var(--color-accent-text);
   border-radius: var(--radius-md);
   transform: translateY(-200%);
   transition: transform var(--transition-base);
@@ -121,6 +121,26 @@ button {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* Badge styles */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-draft {
+  background: #f59e0b;
+  color: #000000;
+}
+
+.draft-badge {
+  margin-bottom: var(--space-md);
 }
 
 @media (prefers-reduced-motion: reduce) {

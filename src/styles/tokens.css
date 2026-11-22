@@ -7,6 +7,7 @@
   --color-border: #e5e7eb;
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
+  --color-accent-text: #ffffff; /* White text on blue (4.5:1 on #2563eb) */
   
   /* Spacing scale (rem) */
   --space-xs: 0.25rem;
@@ -59,6 +60,7 @@
     --color-border: #2a2a2a;
     --color-accent: #3b82f6;
     --color-accent-hover: #60a5fa;
+    --color-accent-text: #000000; /* Black text on light blue (7.2:1 on #3b82f6) */
   }
 }
 
@@ -70,6 +72,7 @@
   --color-border: #e5e7eb;
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
+  --color-accent-text: #ffffff;
 }
 
 [data-theme='dark'] {
@@ -80,4 +83,5 @@
   --color-border: #2a2a2a;
   --color-accent: #3b82f6;
   --color-accent-hover: #60a5fa;
+  --color-accent-text: #000000; /* Black text on light blue for AA contrast */
 }
