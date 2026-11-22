@@ -215,6 +215,13 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
             observeElement(el);
           });
           
+          // Reveal about portrait
+          const aboutPortrait = document.querySelector('.about-column .portrait');
+          if (aboutPortrait) {
+            aboutPortrait.style.setProperty('--i', 0);
+            observeElement(aboutPortrait);
+          }
+          
           // Reveal contact panel
           const contactPanel = document.querySelector('.contact-panel');
           if (contactPanel) {
