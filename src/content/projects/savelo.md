@@ -14,7 +14,7 @@ stack:
   - Docker
   - REST API
 links:
-  repo: https://github.com/RakanHibrizi/savelo
+  repo: https://github.com/RakanAja05/SAVELO
 order: 2
 draft: false
 publishedAt: 2026-05-28
