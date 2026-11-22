@@ -1,0 +1,33 @@
+---
+const jsonLD = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Rakan Hibrizi',
+  jobTitle: 'Software Engineering Student',
+  affiliation: {
+    '@type': 'EducationalOrganization',
+    name: 'Universitas Gadjah Mada',
+  },
+  alumniOf: {
+    '@type': 'EducationalOrganization',
+    name: 'Universitas Gadjah Mada',
+  },
+  knowsAbout: [
+    'Backend Engineering',
+    'API Design',
+    'Database Engineering',
+    'Laravel',
+    'FastAPI',
+    'REST API',
+    'MySQL',
+    'PostgreSQL',
+  ],
+  url: Astro.site,
+  sameAs: [
+    'https://github.com/TODO',
+    'https://linkedin.com/in/TODO',
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLD)} />

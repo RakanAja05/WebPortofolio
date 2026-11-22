@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PersonSchema from '../components/PersonSchema.astro';
 import { stack } from '../data/stack';
 
 const title = 'Rakan Hibrizi - Software Engineer';
 const description = 'Software engineering student building backend systems and data-driven applications.';
 ---
 
+<PersonSchema />
 <BaseLayout title={title} description={description}>
   <section class="hero">
     <div class="container">

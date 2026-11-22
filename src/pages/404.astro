@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = '404 - Page Not Found';
+const description = 'The page you are looking for does not exist.';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="container">
+    <div class="error-content">
+      <h1>404</h1>
+      <p class="error-message">Page not found</p>
+      <p class="error-description">
+        The page you are looking for does not exist or has been moved.
+      </p>
+      <a href="/" class="btn">Go Home</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: var(--width-prose);
+    margin: 0 auto;
+    padding: var(--space-4xl) var(--space-xl);
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .error-content {
+    text-align: center;
+  }
+  
+  .error-content h1 {
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-md);
+  }
+  
+  .error-message {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    margin-bottom: var(--space-md);
+  }
+  
+  .error-description {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-xl);
+  }
+  
+  .btn {
+    display: inline-block;
+    padding: var(--space-md) var(--space-xl);
+    background: var(--color-accent);
+    color: white;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    transition: background var(--transition-fast);
+  }
+  
+  .btn:hover {
+    background: var(--color-accent-hover);
+    color: white;
+  }
+</style>
