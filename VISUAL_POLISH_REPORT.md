@@ -234,6 +234,108 @@ As instructed, the following issues were identified but **not** fixed:
 
 ---
 
+## Replay Animations Update (2026-11-22)
+
+### Implementation
+After the initial visual polish, all entrance animations were upgraded to replay every time elements re-enter the viewport, in both scroll directions.
+
+**Commit**: `f0b0d83` - feat(motion): implement replay animations with two-observer system
+
+### Technical Approach
+
+**Two-Observer System** (for .reveal elements):
+- **Enter observer** (`threshold: 0`, `rootMargin: '0px 0px -8% 0px'`): Adds `.revealed` class after 80ms debounce when element enters viewport. The debounce prevents animation artifacts during fast scrolling or smooth anchor jumps.
+- **Exit observer** (`threshold: 0`, `rootMargin: '0px'`): Removes `.revealed` class when element completely leaves viewport. Instant reset (no transition) while off-screen prevents visible flicker.
+
+**Instant Reset Pattern**:
+- `.reveal` (unrevealed): `transition: none` — instant reset when class removed
+- `.reveal.revealed`: transitions with stagger delays — smooth animation when class added
+
+**Direction-Aware Entrance**:
+- Tracks scroll direction via passive scroll listener
+- Sets `data-scroll-dir="up"` or `"down"` on `<html>`
+- When scrolling up, initial `translateY` flips sign so elements enter from above
+
+**Hero Replay**:
+- Two observers on `.hero` container
+- Exit observer adds `.is-reset` class when hero leaves viewport
+- Enter observer removes `.is-reset` to restart CSS keyframe animations
+- `.is-reset` state: `animation: none` + initial hidden state (opacity 0, translateY)
+- Profile card typing, H1 highlight sweep, and all hero animations replay from start
+
+**Tunable Parameters** (CSS custom properties in `:root`):
+- `--replay-travel: 24px` — vertical distance elements travel during entrance
+- `--replay-duration: 600ms` — entrance animation duration
+
+### Safety & Performance
+
+✅ **prefers-reduced-motion**: All observers skipped entirely, all content immediately visible  
+✅ **No layout shift**: Only `opacity` and `transform` animated (CLS: 0)  
+✅ **Observer callbacks**: Class toggles and timer management only, no layout reads/writes  
+✅ **Keyboard, focus, anchor links**: All preserved (no changes to navigation)  
+✅ **Stretched-link cards**: Still work (no observer logic touches them)  
+✅ **Theme toggle**: Independent of replay system  
+✅ **No-JS rendering**: All `.js` guards kept, content visible without JavaScript
+
+### Trade-offs
+
+**80ms Debounce**: Elements flying past during fast scroll don't animate (intentional). Prevents jarring animations on elements that are never actually viewed. Users scrolling slowly enough to view content will see animations.
+
+**Direction Detection**: Adds one passive scroll listener. Minimal performance impact (throttled with `requestAnimationFrame`).
+
+### What Replays
+
+- ✅ Hero fadeInUp sequence (all 9 elements in stagger order)
+- ✅ Profile card line-by-line typing (caret blink remains continuous)
+- ✅ H1 highlight sweep (0% → 100% background-size)
+- ✅ Section headers with hairline draw-in
+- ✅ Project cards (with stagger up to 6)
+- ✅ Stack groups (with stagger up to 6)
+- ✅ About prose and panel (with stagger)
+- ✅ Contact panel
+
+### What Doesn't Replay (Continuous Effects)
+
+- ✅ Status dot ping ring (infinite animation)
+- ✅ Profile card caret blink (infinite animation)
+- ✅ Card hover lift and spotlight
+- ✅ Scrollspy nav highlighting
+- ✅ Header blur on scroll
+
+### Testing Performed
+
+**Code-level verification** (no browser rendering available):
+- ✅ Build passes (5 pages generated)
+- ✅ npm run check passes
+- ✅ Two-observer logic inspected (enter/exit with correct thresholds and rootMargins)
+- ✅ Timer cleanup verified (WeakMap used, timers canceled on element exit)
+- ✅ prefers-reduced-motion guards in place (all observers skipped)
+- ✅ .js guards preserved (no-JS rendering intact)
+- ✅ Direction-aware CSS rules added with proper calc()
+
+### Could Not Verify
+
+**Browser testing not performed** (Chrome unavailable in this environment):
+- Actual visual replay behavior (scroll down/up through sections)
+- Fast scroll artifacts (80ms debounce effectiveness)
+- Smooth anchor jump behavior (nav links)
+- Direction-aware entrance (up vs down scroll)
+- Flicker at viewport edge (exit observer threshold 0)
+- Responsive behavior (360px, 768px, 1280px)
+- prefers-reduced-motion actual behavior
+- JavaScript-disabled rendering
+- Lighthouse performance score
+
+### Files Modified
+
+- `src/styles/motion.css` (+68 lines): Added `:root` variables, `.is-reset` hero state, replay-capable `.reveal` rules, direction-aware entrance, updated prefers-reduced-motion
+- `src/layouts/BaseLayout.astro` (+155 lines): Two-observer system, hero replay observers, scroll direction tracking, prefers-reduced-motion detection
+- `src/pages/index.astro` (+17 lines): Profile card and highlight `.is-reset` states, `.js` guards on animations
+
+**Total**: +231 insertions, -76 deletions across 3 files
+
+---
+
 ## Conclusion
 
 All objectives achieved:
