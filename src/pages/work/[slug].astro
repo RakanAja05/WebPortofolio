@@ -1,9 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getVisibleProjects } from '../../lib/content';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  const projects = await getVisibleProjects();
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -14,17 +15,24 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const headings = [];
 
-const allProjects = await getCollection('projects', ({ data }) => !data.draft);
-const sortedProjects = allProjects.sort((a, b) => a.data.order - b.data.order);
-const currentIndex = sortedProjects.findIndex((p) => p.id === project.id);
-const prevProject = currentIndex > 0 ? sortedProjects[currentIndex - 1] : null;
-const nextProject = currentIndex < sortedProjects.length - 1 ? sortedProjects[currentIndex + 1] : null;
+const allProjects = await getVisibleProjects();
+const currentIndex = allProjects.findIndex((p) => p.id === project.id);
+const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
+const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
+
+const isDraft = project.data.draft;
+const isDev = import.meta.env.DEV;
 ---
 
 <BaseLayout title={`${project.data.title} - Rakan Hibrizi`} description={project.data.summary}>
   <article class="project">
     <div class="container">
       <header class="project-header">
+        {isDraft && isDev && (
+          <div class="draft-badge">
+            <span class="badge badge-draft">Draft</span>
+          </div>
+        )}
         <h1>{project.data.title}</h1>
         <p class="summary">{project.data.summary}</p>
         

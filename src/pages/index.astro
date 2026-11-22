@@ -2,9 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PersonSchema from '../components/PersonSchema.astro';
 import { stack } from '../data/stack';
+import { getVisibleProjects } from '../lib/content';
 
 const title = 'Rakan Hibrizi - Software Engineer';
 const description = 'Software engineering student building backend systems and data-driven applications.';
+
+const projects = await getVisibleProjects();
+const isDev = import.meta.env.DEV;
 ---
 
 <PersonSchema />
@@ -37,8 +41,36 @@ const description = 'Software engineering student building backend systems and d
   <section id="work" class="work">
     <div class="container">
       <h2>Selected Work</h2>
-      <p class="section-intro">Projects are currently in draft mode. Check back soon.</p>
-      <!-- Project cards will be rendered here once published -->
+      {projects.length === 0 ? (
+        <p class="section-intro">Projects are currently in draft mode. Check back soon.</p>
+      ) : (
+        <div class="project-grid">
+          {projects.map((project) => (
+            <article class="project-card">
+              {project.data.draft && isDev && (
+                <span class="badge badge-draft">Draft</span>
+              )}
+              <h3>
+                <a href={`/work/${project.id}`}>{project.data.title}</a>
+              </h3>
+              <p class="project-summary">{project.data.summary}</p>
+              <div class="project-meta">
+                <span class="meta-label">{project.data.role}</span>
+                <span class="meta-separator">·</span>
+                <span class="meta-label">{project.data.duration}</span>
+              </div>
+              <div class="project-tags">
+                {project.data.stack.slice(0, 4).map((tech) => (
+                  <span class="tag">{tech}</span>
+                ))}
+                {project.data.stack.length > 4 && (
+                  <span class="tag">+{project.data.stack.length - 4}</span>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
@@ -50,18 +82,24 @@ const description = 'Software engineering student building backend systems and d
           <div class="stack-group">
             <h3 class="stack-title">{group.title}</h3>
             <ul class="stack-list">
-              {group.items.map((item) => (
-                <li>
-                  {item.name}
-                  {item.usedIn && item.usedIn.length > 0 && (
-                    <span class="used-in">
-                      {item.usedIn.map((slug) => (
-                        <a href={`/work/${slug}`}>{slug}</a>
-                      ))}
-                    </span>
-                  )}
-                </li>
-              ))}
+              {group.items.map((item) => {
+                const visibleUsedIn = item.usedIn?.filter(slug => 
+                  projects.some(p => p.id === slug)
+                ) || [];
+                
+                return (
+                  <li>
+                    {item.name}
+                    {visibleUsedIn.length > 0 && (
+                      <span class="used-in">
+                        {visibleUsedIn.map((slug) => (
+                          <a href={`/work/${slug}`}>{slug}</a>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

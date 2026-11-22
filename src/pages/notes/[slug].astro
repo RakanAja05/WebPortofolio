@@ -1,9 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getVisibleNotes } from '../../lib/content';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  const notes = await getVisibleNotes();
   return notes.map((note) => ({
     params: { slug: note.id },
     props: { note },
@@ -12,12 +13,20 @@ export async function getStaticPaths() {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
+
+const isDraft = note.data.draft;
+const isDev = import.meta.env.DEV;
 ---
 
 <BaseLayout title={`${note.data.title} - Rakan Hibrizi`} description={note.data.summary}>
   <article class="note">
     <div class="container">
       <header class="note-header">
+        {isDraft && isDev && (
+          <div class="draft-badge">
+            <span class="badge badge-draft">Draft</span>
+          </div>
+        )}
         <h1>{note.data.title}</h1>
         <div class="note-meta">
           <time datetime={note.data.publishedAt.toISOString()}>

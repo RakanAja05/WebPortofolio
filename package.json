@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run build",
+    "check": "npm run build && node scripts/test-draft-routes.js",
     "check:todos": "node scripts/check-todos.js"
   },
   "dependencies": {
