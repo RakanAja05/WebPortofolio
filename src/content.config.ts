@@ -5,12 +5,13 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    summary: z.string(),
+    summary: z.string().max(180, 'Summary must be 180 characters or less'),
     role: z.string(),
     team: z.string().optional(),
     duration: z.string(),
     status: z.enum(['live', 'archived', 'in-progress']),
     stack: z.array(z.string()),
+    highlights: z.array(z.string()).max(4).optional().default([]),
     links: z.object({
       repo: z.string().url().optional(),
       demo: z.string().url().optional(),
