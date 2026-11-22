@@ -45,19 +45,19 @@ const isDev = import.meta.env.DEV;
       </div>
       <figure class="profile-card" aria-label="Profile information as JSON">
         <div class="profile-header">profile.json</div>
-        <pre><code><span class="line" style="--line: 0">{</span>
-<span class="line" style="--line: 1">  <span class="key">"name"</span><span class="punct">:</span> <span class="str">"Rakan Hibrizi"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 2">  <span class="key">"role"</span><span class="punct">:</span> <span class="str">"Software Engineering Student"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 3">  <span class="key">"school"</span><span class="punct">:</span> <span class="str">"Universitas Gadjah Mada"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 4">  <span class="key">"location"</span><span class="punct">:</span> <span class="str">"Yogyakarta, Indonesia"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 5">  <span class="key">"focus"</span><span class="punct">:</span> <span class="punct">[</span></span>
-<span class="line" style="--line: 6">    <span class="str">"Backend Architecture"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 7">    <span class="str">"Database Engineering"</span><span class="punct">,</span></span>
-<span class="line" style="--line: 8">    <span class="str">"Data Processing"</span></span>
-<span class="line" style="--line: 9">  <span class="punct">]</span><span class="punct">,</span></span>
-<span class="line" style="--line: 10">  <span class="key">"stack"</span><span class="punct">:</span> <span class="punct">[</span><span class="str">"Laravel"</span><span class="punct">,</span> <span class="str">"MySQL"</span><span class="punct">,</span> <span class="str">"Docker"</span><span class="punct">]</span><span class="punct">,</span></span>
-<span class="line" style="--line: 11">  <span class="key">"status"</span><span class="punct">:</span> <span class="str">"Open to internships"</span></span>
-<span class="line" style="--line: 12">}<span class="caret"></span></span></code></pre>
+        <pre><code><span class="line" data-line="0">&#123;</span>
+<span class="line" data-line="1">  <span class="key">"name"</span><span class="punct">:</span> <span class="str">"Rakan Hibrizi"</span><span class="punct">,</span></span>
+<span class="line" data-line="2">  <span class="key">"role"</span><span class="punct">:</span> <span class="str">"Software Engineering Student"</span><span class="punct">,</span></span>
+<span class="line" data-line="3">  <span class="key">"school"</span><span class="punct">:</span> <span class="str">"Universitas Gadjah Mada"</span><span class="punct">,</span></span>
+<span class="line" data-line="4">  <span class="key">"location"</span><span class="punct">:</span> <span class="str">"Yogyakarta, Indonesia"</span><span class="punct">,</span></span>
+<span class="line" data-line="5">  <span class="key">"focus"</span><span class="punct">:</span> <span class="punct">[</span></span>
+<span class="line" data-line="6">    <span class="str">"Backend Architecture"</span><span class="punct">,</span></span>
+<span class="line" data-line="7">    <span class="str">"Database Engineering"</span><span class="punct">,</span></span>
+<span class="line" data-line="8">    <span class="str">"Data Processing"</span></span>
+<span class="line" data-line="9">  <span class="punct">]</span><span class="punct">,</span></span>
+<span class="line" data-line="10">  <span class="key">"stack"</span><span class="punct">:</span> <span class="punct">[</span><span class="str">"Laravel"</span><span class="punct">,</span> <span class="str">"MySQL"</span><span class="punct">,</span> <span class="str">"Docker"</span><span class="punct">]</span><span class="punct">,</span></span>
+<span class="line" data-line="11">  <span class="key">"status"</span><span class="punct">:</span> <span class="str">"Open to internships"</span></span>
+<span class="line" data-line="12">&#125;<span class="caret"></span></span></code></pre>
       </figure>
     </div>
   </section>
@@ -355,8 +355,22 @@ const isDev = import.meta.env.DEV;
     display: block;
     opacity: 0;
     animation: typeLine 0.3s ease-out forwards;
-    animation-delay: calc(var(--line) * 90ms);
+    animation-delay: calc(attr(data-line number) * 90ms);
   }
+  
+  .profile-card .line[data-line="0"] { animation-delay: 0ms; }
+  .profile-card .line[data-line="1"] { animation-delay: 90ms; }
+  .profile-card .line[data-line="2"] { animation-delay: 180ms; }
+  .profile-card .line[data-line="3"] { animation-delay: 270ms; }
+  .profile-card .line[data-line="4"] { animation-delay: 360ms; }
+  .profile-card .line[data-line="5"] { animation-delay: 450ms; }
+  .profile-card .line[data-line="6"] { animation-delay: 540ms; }
+  .profile-card .line[data-line="7"] { animation-delay: 630ms; }
+  .profile-card .line[data-line="8"] { animation-delay: 720ms; }
+  .profile-card .line[data-line="9"] { animation-delay: 810ms; }
+  .profile-card .line[data-line="10"] { animation-delay: 900ms; }
+  .profile-card .line[data-line="11"] { animation-delay: 990ms; }
+  .profile-card .line[data-line="12"] { animation-delay: 1080ms; }
   
   .profile-card .key {
     color: var(--color-accent);
@@ -377,7 +391,7 @@ const isDev = import.meta.env.DEV;
     background: var(--color-accent);
     margin-left: 2px;
     animation: blink 1s step-end infinite;
-    animation-delay: calc(var(--line) * 90ms);
+    animation-delay: 1080ms;
   }
   
   @keyframes typeLine {
