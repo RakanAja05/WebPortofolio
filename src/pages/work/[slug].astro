@@ -105,13 +105,13 @@ const isDev = import.meta.env.DEV;
       {(prevProject || nextProject) && (
         <nav class="project-nav">
           {prevProject && (
-            <a href={`/work/${prevProject.slug}`} class="project-nav-link prev">
+            <a href={`/work/${prevProject.id}`} class="project-nav-link prev">
               <span class="nav-label">Previous</span>
               <span class="nav-title">{prevProject.data.title}</span>
             </a>
           )}
           {nextProject && (
-            <a href={`/work/${nextProject.slug}`} class="project-nav-link next">
+            <a href={`/work/${nextProject.id}`} class="project-nav-link next">
               <span class="nav-label">Next</span>
               <span class="nav-title">{nextProject.data.title}</span>
             </a>
