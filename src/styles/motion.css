@@ -198,7 +198,8 @@ html:not(.first-paint) * {
   .js .hero .tags,
   .js .hero .cta-group,
   .js .hero .hero-meta,
-  .js .hero .status-pill {
+  .js .hero .status-pill,
+  .js .hero .location {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
@@ -215,5 +216,20 @@ html:not(.first-paint) * {
   
   .theme-icon {
     transition: none !important;
+  }
+  
+  .profile-card .line {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  
+  .profile-card .caret {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  
+  .highlight::after {
+    animation: none !important;
+    background-size: 100% 100% !important;
   }
 }

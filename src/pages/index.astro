@@ -15,37 +15,60 @@ const isDev = import.meta.env.DEV;
 <PersonSchema />
 <BaseLayout title={title} description={description}>
   <section class="hero">
-    <div class="container">
-      <p class="label">Software Engineering Student, UGM</p>
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        <span>Open to internships</span>
+    <div class="hero-bg"></div>
+    <div class="container hero-container">
+      <div class="hero-content">
+        <p class="label">Software Engineering Student, UGM</p>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Open to internships</span>
+        </div>
+        <h1>Software engineering student building <span class="highlight">backend systems</span>.</h1>
+        <p class="hero-text">
+          Built a travel planning platform processing 300+ destinations via grid-based Google Places collection, and a tutoring marketplace REST API serving 100+ users with payment integration and real-time scheduling.
+        </p>
+        <div class="tags">
+          <span class="tag">Backend Engineering</span>
+          <span class="tag">API Design</span>
+          <span class="tag">Data Systems</span>
+        </div>
+        <div class="cta-group">
+          <a href="/#work" class="btn btn-primary">Explore my work</a>
+          <a href="/resume.pdf" class="btn btn-secondary">Resume</a>
+        </div>
+        <div class="hero-meta">
+          <a href="https://github.com/RakanAja05" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:rakanhibrizi00@gmail.com">Email</a>
+        </div>
+        <p class="location">Yogyakarta, Indonesia</p>
       </div>
-      <h1>Software engineering student building backend systems.</h1>
-      <p class="hero-text">
-        Built a travel planning platform processing 300+ destinations via grid-based Google Places collection, and a tutoring marketplace REST API serving 100+ users with payment integration and real-time scheduling.
-      </p>
-      <div class="tags">
-        <span class="tag">Backend Engineering</span>
-        <span class="tag">API Design</span>
-        <span class="tag">Data Systems</span>
-      </div>
-      <div class="cta-group">
-        <a href="/#work" class="btn btn-primary">Explore my work</a>
-        <a href="/resume.pdf" class="btn btn-secondary">Resume</a>
-      </div>
-      <div class="hero-meta">
-        <a href="https://github.com/RakanAja05" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="mailto:rakanhibrizi00@gmail.com">Email</a>
-      </div>
-      <p class="location">Yogyakarta, Indonesia</p>
+      <figure class="profile-card" aria-label="Profile information as JSON">
+        <div class="profile-header">profile.json</div>
+        <pre><code><span class="line" style="--line: 0">{</span>
+<span class="line" style="--line: 1">  <span class="key">"name"</span><span class="punct">:</span> <span class="str">"Rakan Hibrizi"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 2">  <span class="key">"role"</span><span class="punct">:</span> <span class="str">"Software Engineering Student"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 3">  <span class="key">"school"</span><span class="punct">:</span> <span class="str">"Universitas Gadjah Mada"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 4">  <span class="key">"location"</span><span class="punct">:</span> <span class="str">"Yogyakarta, Indonesia"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 5">  <span class="key">"focus"</span><span class="punct">:</span> <span class="punct">[</span></span>
+<span class="line" style="--line: 6">    <span class="str">"Backend Architecture"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 7">    <span class="str">"Database Engineering"</span><span class="punct">,</span></span>
+<span class="line" style="--line: 8">    <span class="str">"Data Processing"</span></span>
+<span class="line" style="--line: 9">  <span class="punct">]</span><span class="punct">,</span></span>
+<span class="line" style="--line: 10">  <span class="key">"stack"</span><span class="punct">:</span> <span class="punct">[</span><span class="str">"Laravel"</span><span class="punct">,</span> <span class="str">"MySQL"</span><span class="punct">,</span> <span class="str">"Docker"</span><span class="punct">]</span><span class="punct">,</span></span>
+<span class="line" style="--line: 11">  <span class="key">"status"</span><span class="punct">:</span> <span class="str">"Open to internships"</span></span>
+<span class="line" style="--line: 12">}<span class="caret"></span></span></code></pre>
+      </figure>
     </div>
   </section>
 
-  <section id="work" class="work reveal">
+  <section id="work" class="work">
     <div class="container">
-      <h2>Selected Work</h2>
+      <div class="section-header">
+        <span class="section-eyebrow">01 / Work</span>
+        <h2>Selected Work</h2>
+        <div class="section-line"></div>
+      </div>
       {projects.length === 0 ? (
         <p class="section-intro">Projects are currently in draft mode. Check back soon.</p>
       ) : (
@@ -73,9 +96,13 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section class="stack-section reveal">
+  <section id="stack" class="stack-section">
     <div class="container">
-      <h2>Stack</h2>
+      <div class="section-header">
+        <span class="section-eyebrow">02 / Stack</span>
+        <h2>Stack</h2>
+        <div class="section-line"></div>
+      </div>
       <div class="stack-grid">
         {stack.map((group) => (
           <div class="stack-group">
@@ -106,50 +133,63 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section id="about" class="about reveal">
-    <div class="container prose">
-      <h2>About</h2>
-      <p>
-        I'm a Software Engineering student at Universitas Gadjah Mada, focused on backend architecture, database engineering, and building systems that handle real data and real users.
-      </p>
-      <p>
-        I approach engineering problems by first understanding the constraints—budget, time, scale—then choosing the simplest solution that works. I believe in writing code that's easy to change, because requirements always evolve. My focus is on building systems that solve real problems for real users, not over-engineering for hypothetical futures.
-      </p>
-      
-      <div class="about-grid">
-        <div class="about-block">
-          <h3>Background</h3>
-          <p>D-IV Software Engineering Technology (TRPL), Universitas Gadjah Mada</p>
+  <section id="about" class="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">03 / About</span>
+        <h2>About</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-layout">
+        <div class="about-prose">
+          <p>
+            I'm a Software Engineering student at Universitas Gadjah Mada, focused on backend architecture, database engineering, and building systems that handle real data and real users.
+          </p>
+          <p>
+            I approach engineering problems by first understanding the constraints—budget, time, scale—then choosing the simplest solution that works. I believe in writing code that's easy to change, because requirements always evolve. My focus is on building systems that solve real problems for real users, not over-engineering for hypothetical futures.
+          </p>
         </div>
-        
-        <div class="about-block">
-          <h3>Achievements</h3>
-          <ul>
-            <li>Honorable Mention, Blitz Monad Jogja Vol. 2 Web3 Hackathon (October 2026)</li>
-            <li>1st place, TRPL Internal Competitive Programming League (November 2025)</li>
-            <li>2nd place, TRPL Internal Competitive Programming League (November 2024)</li>
-            <li>Vice Head of Competitive Programming Division, Komatik</li>
-          </ul>
-        </div>
-        
-        <div class="about-block">
-          <h3>Current Interests</h3>
-          <p>Backend architecture, database engineering, data processing, AI-powered applications</p>
+        <div class="about-panel">
+          <div class="about-block">
+            <h3>Background</h3>
+            <p>D-IV Software Engineering Technology (TRPL), Universitas Gadjah Mada</p>
+          </div>
+          
+          <div class="about-block">
+            <h3>Achievements</h3>
+            <ul>
+              <li>Honorable Mention, Blitz Monad Jogja Vol. 2 Web3 Hackathon (October 2026)</li>
+              <li>1st place, TRPL Internal Competitive Programming League (November 2025)</li>
+              <li>2nd place, TRPL Internal Competitive Programming League (November 2024)</li>
+              <li>Vice Head of Competitive Programming Division, Komatik</li>
+            </ul>
+          </div>
+          
+          <div class="about-block">
+            <h3>Current Interests</h3>
+            <p>Backend architecture, database engineering, data processing, AI-powered applications</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="contact reveal">
-    <div class="container prose">
-      <h2>Contact</h2>
-      <p>
-        Open to software engineering internships and technical collaboration. Reach out via email or connect on LinkedIn.
-      </p>
-      <div class="contact-links">
-        <a href="mailto:rakanhibrizi00@gmail.com" class="btn btn-primary">Email</a>
-        <a href="https://github.com/RakanAja05" target="_blank" rel="noopener" class="btn btn-secondary">GitHub</a>
-        <a href="https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316" target="_blank" rel="noopener" class="btn btn-secondary">LinkedIn</a>
+  <section id="contact" class="contact">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">04 / Contact</span>
+        <h2>Contact</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="contact-panel">
+        <p class="contact-text">
+          Open to software engineering internships and technical collaboration. Reach out via email or connect on LinkedIn.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:rakanhibrizi00@gmail.com" class="btn btn-primary">Email</a>
+          <a href="https://github.com/RakanAja05" target="_blank" rel="noopener" class="btn btn-secondary">GitHub</a>
+          <a href="https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316" target="_blank" rel="noopener" class="btn btn-secondary">LinkedIn</a>
+        </div>
       </div>
     </div>
   </section>
@@ -162,12 +202,35 @@ const isDev = import.meta.env.DEV;
     padding: 0 var(--space-xl);
   }
   
-  .prose {
-    max-width: var(--width-prose);
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding: 4.5rem 0;
   }
   
-  .hero {
-    padding: var(--space-4xl) 0;
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: 
+      radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-accent) 8%, transparent) 0%, transparent 60%),
+      radial-gradient(circle, color-mix(in srgb, var(--color-text) 40%, transparent) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 100%);
+  }
+  
+  .hero-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+  
+  @media (min-width: 960px) {
+    .hero-container {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
   }
   
   .label {
@@ -257,11 +320,112 @@ const isDev = import.meta.env.DEV;
     color: var(--color-text-muted);
   }
   
+  .profile-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    font-size: var(--text-sm);
+  }
+  
+  .profile-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    padding: var(--space-sm) var(--space-md);
+    background: color-mix(in srgb, var(--color-surface) 50%, var(--color-bg));
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .profile-card pre {
+    margin: 0;
+    padding: var(--space-lg);
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  
+  .profile-card code {
+    background: none;
+    padding: 0;
+  }
+  
+  .profile-card .line {
+    display: block;
+    opacity: 0;
+    animation: typeLine 0.3s ease-out forwards;
+    animation-delay: calc(var(--line) * 90ms);
+  }
+  
+  .profile-card .key {
+    color: var(--color-accent);
+  }
+  
+  .profile-card .str {
+    color: var(--color-text);
+  }
+  
+  .profile-card .punct {
+    color: var(--color-text-muted);
+  }
+  
+  .profile-card .caret {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    background: var(--color-accent);
+    margin-left: 2px;
+    animation: blink 1s step-end infinite;
+    animation-delay: calc(var(--line) * 90ms);
+  }
+  
+  @keyframes typeLine {
+    to { opacity: 1; }
+  }
+  
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+  
+  @media (max-width: 960px) {
+    .profile-card {
+      font-size: 0.75rem;
+    }
+    
+    .profile-card pre {
+      padding: var(--space-md);
+    }
+  }
+  
+  .section-header {
+    margin-bottom: var(--space-2xl);
+  }
+  
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    display: block;
+    margin-bottom: var(--space-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .section-line {
+    width: 100%;
+    height: 1px;
+    background: var(--color-border);
+    margin-top: var(--space-md);
+  }
+  
   .work,
   .stack-section,
   .about,
   .contact {
-    padding: var(--space-4xl) 0;
+    padding: 4.5rem 0;
+    scroll-margin-top: 5rem;
   }
   
   .work h2 {
@@ -318,10 +482,34 @@ const isDev = import.meta.env.DEV;
     margin-left: var(--space-xs);
   }
   
-  .about-grid {
+  .about-layout {
     display: grid;
-    gap: var(--space-2xl);
-    margin-top: var(--space-xl);
+    grid-template-columns: 1fr;
+    gap: var(--space-3xl);
+  }
+  
+  @media (min-width: 900px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+  
+  .about-prose {
+    max-width: var(--width-prose);
+  }
+  
+  .about-prose p {
+    margin-bottom: var(--space-lg);
+  }
+  
+  .about-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
   }
   
   .about-block h3 {
@@ -338,14 +526,42 @@ const isDev = import.meta.env.DEV;
     margin-bottom: var(--space-sm);
   }
   
+  .contact-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+  
+  @media (min-width: 768px) {
+    .contact-panel {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2xl);
+    }
+  }
+  
+  .contact-text {
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    max-width: 50ch;
+  }
+  
   .contact-links {
     display: flex;
     gap: var(--space-md);
-    margin-top: var(--space-lg);
     flex-wrap: wrap;
   }
   
   @media (max-width: 768px) {
+    .hero {
+      padding: 3rem 0;
+    }
+    
     .hero h1 {
       font-size: var(--text-3xl);
     }
@@ -354,9 +570,43 @@ const isDev = import.meta.env.DEV;
       font-size: var(--text-lg);
     }
     
+    .work,
+    .stack-section,
+    .about,
+    .contact {
+      padding: 3rem 0;
+    }
+    
     .stack-grid {
       grid-template-columns: 1fr;
       gap: var(--space-xl);
     }
+  }
+  
+  .highlight {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .highlight::after {
+    content: '';
+    position: absolute;
+    bottom: 0.1em;
+    left: 0;
+    right: 0;
+    height: 0.3em;
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    z-index: -1;
+    background-size: 0% 100%;
+    background-repeat: no-repeat;
+  }
+  
+  .js .highlight::after {
+    animation: sweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 800ms;
+  }
+  
+  @keyframes sweep {
+    to { background-size: 100% 100%; }
   }
 </style>
