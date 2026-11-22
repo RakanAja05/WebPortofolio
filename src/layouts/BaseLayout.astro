@@ -35,6 +35,7 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
     <meta name="twitter:image" content={ogImageUrl} />
     
     <script is:inline>
+      document.documentElement.classList.add('first-paint');
       try {
         const stored = localStorage.getItem('theme');
         const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -80,6 +81,12 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
     </footer>
     
     <script>
+      // Mark first paint complete to enable theme transitions
+      window.addEventListener('load', () => {
+        document.documentElement.classList.remove('first-paint');
+      });
+      
+      // Theme toggle with rotation animation
       const toggle = document.getElementById('theme-toggle');
       
       toggle?.addEventListener('click', () => {
@@ -90,6 +97,30 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
           localStorage.setItem('theme', next);
         } catch (e) {}
       });
+      
+      // Scroll reveal with IntersectionObserver
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.1,
+          rootMargin: '0px 0px -50px 0px'
+        });
+        
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        document.querySelectorAll('.project-card').forEach(el => {
+          el.classList.add('reveal');
+          observer.observe(el);
+        });
+      } else {
+        // Fallback: immediately reveal all
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
+      }
     </script>
     
     <style>

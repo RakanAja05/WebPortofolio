@@ -25,6 +25,7 @@ const isDev = import.meta.env.DEV;
 ---
 
 <BaseLayout title={`${project.data.title} - Rakan Hibrizi`} description={project.data.summary}>
+  <div class="reading-progress" id="reading-progress"></div>
   <article class="project">
     <div class="container">
       <header class="project-header">
@@ -119,6 +120,23 @@ const isDev = import.meta.env.DEV;
       )}
     </div>
   </article>
+  
+  <script>
+    // Reading progress bar
+    const progressBar = document.getElementById('reading-progress');
+    if (progressBar) {
+      const updateProgress = () => {
+        const winHeight = window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollPercent = (scrollTop / (docHeight - winHeight)) * 100;
+        progressBar.style.width = `${Math.min(scrollPercent, 100)}%`;
+      };
+      
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    }
+  </script>
 </BaseLayout>
 
 <style>

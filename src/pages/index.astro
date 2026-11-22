@@ -16,6 +16,10 @@ const isDev = import.meta.env.DEV;
   <section class="hero">
     <div class="container">
       <p class="label">Software Engineering Student, UGM</p>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>Open to internships</span>
+      </div>
       <h1>Software engineering student building backend systems.</h1>
       <p class="hero-text">
         Built a travel planning platform processing 300+ destinations via grid-based Google Places collection, and a tutoring marketplace REST API serving 100+ users with payment integration and real-time scheduling.
@@ -38,7 +42,7 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section id="work" class="work">
+  <section id="work" class="work reveal">
     <div class="container">
       <h2>Selected Work</h2>
       {projects.length === 0 ? (
@@ -74,7 +78,7 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section class="stack-section">
+  <section class="stack-section reveal">
     <div class="container">
       <h2>Stack</h2>
       <div class="stack-grid">
@@ -107,7 +111,7 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section id="about" class="about">
+  <section id="about" class="about reveal">
     <div class="container prose">
       <h2>About</h2>
       <p>
@@ -141,7 +145,7 @@ const isDev = import.meta.env.DEV;
     </div>
   </section>
 
-  <section id="contact" class="contact">
+  <section id="contact" class="contact reveal">
     <div class="container prose">
       <h2>Contact</h2>
       <p>

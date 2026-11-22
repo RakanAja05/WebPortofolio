@@ -1,0 +1,219 @@
+/* Motion animations - CSS-first approach */
+
+/* Hero load-in animation - played once on page load */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.js .hero .label {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 0ms;
+}
+
+.js .hero h1 {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 60ms;
+}
+
+.js .hero .hero-text {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 120ms;
+}
+
+.js .hero .tags {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 180ms;
+}
+
+.js .hero .cta-group {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 240ms;
+}
+
+.js .hero .hero-meta {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 300ms;
+}
+
+.js .hero .status-pill {
+  animation: fadeInUp 500ms ease-out forwards;
+  animation-delay: 360ms;
+}
+
+/* Initial hidden state only with JS */
+.js .hero .label,
+.js .hero h1,
+.js .hero .hero-text,
+.js .hero .tags,
+.js .hero .cta-group,
+.js .hero .hero-meta,
+.js .hero .status-pill {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Scroll reveal for sections and cards */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+
+.js .reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Status pill with pulse animation */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-top: var(--space-md);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Project card hover */
+.project-card {
+  transition: transform 200ms ease-out, border-color 200ms ease-out;
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+}
+
+/* Nav link animated underline */
+.nav-links a {
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transition: width 200ms ease-out;
+}
+
+.nav-links a:hover::after,
+.nav-links a:focus-visible::after {
+  width: 100%;
+}
+
+/* Tag hover */
+.tag {
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+}
+
+.tag:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+}
+
+/* Theme toggle rotation */
+.theme-icon {
+  display: inline-block;
+  transition: transform 300ms ease-out;
+}
+
+#theme-toggle:active .theme-icon {
+  transform: rotate(180deg);
+}
+
+/* Theme transition - only after first paint */
+html:not(.first-paint) {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+html:not(.first-paint) * {
+  transition: background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out;
+}
+
+/* Reading progress bar */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-accent);
+  width: 0%;
+  z-index: 1000;
+  transition: width 100ms ease-out;
+}
+
+/* TOC active section highlight */
+.toc a.active {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* Reduced motion - disable all animations and transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  /* Make content immediately visible */
+  .js .hero .label,
+  .js .hero h1,
+  .js .hero .hero-text,
+  .js .hero .tags,
+  .js .hero .cta-group,
+  .js .hero .hero-meta,
+  .js .hero .status-pill {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  
+  .status-dot {
+    animation: none !important;
+  }
+  
+  .theme-icon {
+    transition: none !important;
+  }
+}
