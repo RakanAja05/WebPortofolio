@@ -81,45 +81,143 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
     </footer>
     
     <script>
-      // Mark first paint complete to enable theme transitions
+      // Mark first paint complete
       window.addEventListener('load', () => {
         document.documentElement.classList.remove('first-paint');
       });
       
-      // Theme toggle with rotation animation
+      // Theme toggle with transition class and rotation
       const toggle = document.getElementById('theme-toggle');
       
       toggle?.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next = current === 'light' ? 'dark' : 'light';
+        
+        // Add transition class
+        document.documentElement.classList.add('theme-transitioning');
+        toggle.classList.add('theme-toggle-active');
+        
         document.documentElement.setAttribute('data-theme', next);
+        
         try {
           localStorage.setItem('theme', next);
         } catch (e) {}
+        
+        // Remove transition class after animation
+        setTimeout(() => {
+          document.documentElement.classList.remove('theme-transitioning');
+          toggle.classList.remove('theme-toggle-active');
+        }, 300);
       });
       
-      // Scroll reveal with IntersectionObserver
+      // Improved scroll reveal with stagger
       if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
+        const revealObserver = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add('revealed');
-              observer.unobserve(entry.target);
+              revealObserver.unobserve(entry.target);
             }
           });
         }, {
-          threshold: 0.1,
-          rootMargin: '0px 0px -50px 0px'
+          threshold: 0.15,
+          rootMargin: '0px 0px -8% 0px'
         });
         
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-        document.querySelectorAll('.project-card').forEach(el => {
+        // Reveal section headers
+        document.querySelectorAll('.section-header').forEach(el => {
           el.classList.add('reveal');
-          observer.observe(el);
+          revealObserver.observe(el);
         });
+        
+        // Reveal project cards with stagger
+        document.querySelectorAll('.project-card').forEach((el, i) => {
+          el.style.setProperty('--i', Math.min(i, 6));
+          el.classList.add('reveal');
+          revealObserver.observe(el);
+        });
+        
+        // Reveal stack groups with stagger
+        document.querySelectorAll('.stack-group').forEach((el, i) => {
+          el.style.setProperty('--i', Math.min(i, 6));
+          el.classList.add('reveal');
+          revealObserver.observe(el);
+        });
+        
+        // Reveal about blocks with stagger
+        document.querySelectorAll('.about-prose, .about-panel').forEach((el, i) => {
+          el.style.setProperty('--i', i);
+          el.classList.add('reveal');
+          revealObserver.observe(el);
+        });
+        
+        // Reveal contact panel
+        const contactPanel = document.querySelector('.contact-panel');
+        if (contactPanel) {
+          contactPanel.classList.add('reveal');
+          revealObserver.observe(contactPanel);
+        }
+        
+        // Header scroll state
+        const header = document.querySelector('header');
+        let ticking = false;
+        
+        const updateHeader = () => {
+          if (window.scrollY > 50) {
+            header?.classList.add('scrolled');
+          } else {
+            header?.classList.remove('scrolled');
+          }
+          ticking = false;
+        };
+        
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            window.requestAnimationFrame(updateHeader);
+            ticking = true;
+          }
+        }, { passive: true });
+        
+        // Scrollspy for nav links
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a[href^="/#"]');
+        
+        const scrollspyObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navLinks.forEach(link => {
+                if (link.getAttribute('href') === `/#${id}`) {
+                  link.classList.add('active');
+                } else {
+                  link.classList.remove('active');
+                }
+              });
+            }
+          });
+        }, {
+          threshold: 0.5,
+          rootMargin: '-20% 0px -35% 0px'
+        });
+        
+        sections.forEach(section => scrollspyObserver.observe(section));
+        
       } else {
         // Fallback: immediately reveal all
         document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
+      }
+      
+      // Project card spotlight effect (hover-capable devices only)
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.project-card').forEach(card => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            card.style.setProperty('--mx', `${x}%`);
+            card.style.setProperty('--my', `${y}%`);
+          });
+        });
       }
     </script>
     
