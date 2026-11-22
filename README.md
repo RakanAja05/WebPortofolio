@@ -1,4 +1,4 @@
-# Rakan Hibrizi - Portfolio
+# Muhammad Rakan Hibrizi - Portfolio
 
 A fast, accessible, content-driven static portfolio website built with Astro, TypeScript, and MDX. The site showcases software engineering projects with detailed case studies, engineering notes, and technical background.
 
