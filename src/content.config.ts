@@ -9,14 +9,26 @@ const projects = defineCollection({
     role: z.string(),
     team: z.string().optional(),
     duration: z.string(),
-    status: z.enum(['live', 'archived', 'in-progress']),
+    status: z.string(),
+    statusGroup: z.enum(['completed-api', 'prototype', 'in-development']),
+    recognition: z.string().optional(),
     stack: z.array(z.string()),
     highlights: z.array(z.string()).max(4).optional().default([]),
-    links: z.object({
-      repo: z.string().url().optional(),
-      demo: z.string().url().optional(),
-      docs: z.string().url().optional(),
-    }).optional(),
+    repos: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().url(),
+        })
+      )
+      .min(1),
+    links: z
+      .object({
+        repo: z.string().url().optional(),
+        demo: z.string().url().optional(),
+        docs: z.string().url().optional(),
+      })
+      .optional(),
     cover: z.string().optional(),
     order: z.number(),
     draft: z.boolean().default(true),
