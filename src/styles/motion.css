@@ -1,21 +1,19 @@
-/* Motion animations - CSS-first approach with replay capability */
+/* Motion animations - GPU-composited editorial technical reveals */
 
-/* Tunable replay parameters */
 :root {
-  --replay-travel: 24px;
-  --replay-duration: 600ms;
+  --replay-travel: 16px;
+  --replay-duration: 480ms;
   --enter-y: var(--replay-travel);
 }
 
-html[data-scroll-dir="up"] {
+html[data-scroll-dir='up'] {
   --enter-y: calc(var(--replay-travel) * -1);
 }
 
-/* Hero load-in animation - replays when scrolling back to top */
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -23,57 +21,48 @@ html[data-scroll-dir="up"] {
   }
 }
 
-.js .hero .hero-identity .portrait {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 0ms;
-}
-
-.js .hero .label {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 0ms;
-}
-
+.js .hero .hero-identity .portrait,
+.js .hero .label,
 .js .hero .status-pill {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: 0ms;
 }
 
 .js .hero h1 {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 160ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 90ms;
 }
 
 .js .hero .hero-text {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 240ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 140ms;
 }
 
 .js .hero .tags {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 320ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 190ms;
 }
 
 .js .hero .cta-group {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 400ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 240ms;
 }
 
 .js .hero .hero-meta {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 480ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 280ms;
 }
 
 .js .hero .location {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 560ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 320ms;
 }
 
 .js .hero .profile-card {
-  animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 640ms;
+  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 360ms;
 }
 
-/* Initial hidden state only with JS */
 .js .hero .hero-identity .portrait,
 .js .hero .label,
 .js .hero .status-pill,
@@ -85,10 +74,9 @@ html[data-scroll-dir="up"] {
 .js .hero .location,
 .js .hero .profile-card {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
 }
 
-/* Hero reset state - when scrolled out of view */
 .js .hero.is-reset .hero-identity .portrait,
 .js .hero.is-reset .label,
 .js .hero.is-reset .status-pill,
@@ -101,10 +89,10 @@ html[data-scroll-dir="up"] {
 .js .hero.is-reset .profile-card {
   animation: none;
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
 }
 
-/* Scroll reveal for individual elements - replays on re-entry */
+/* Scroll reveal for individual elements */
 .js .reveal {
   opacity: 0;
   transform: translateY(var(--enter-y));
@@ -114,31 +102,33 @@ html[data-scroll-dir="up"] {
 .js .reveal.revealed {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1), 
-              transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 80ms);
+  transition:
+    opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 60ms);
 }
 
-/* Status pill with ping ring animation */
+/* Status pill with monochrome beacon */
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 2rem;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  margin-top: var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-text);
+  margin-top: var(--space-xs);
 }
 
 .status-dot {
   position: relative;
-  width: 8px;
-  height: 8px;
-  background: #10b981;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background: var(--color-accent);
 }
 
 .status-dot::after {
@@ -146,69 +136,45 @@ html[data-scroll-dir="up"] {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #10b981;
-  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  border: 1px solid var(--color-accent);
+  animation: bpPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-@keyframes ping {
+@keyframes bpPing {
   0% {
     transform: scale(1);
-    opacity: 1;
+    opacity: 0.9;
   }
-  75%, 100% {
+  75%,
+  100% {
     transform: scale(2.4);
     opacity: 0;
   }
 }
 
-/* Project card enhanced hover - only on devices with hover capability */
+/* Project card editorial hover */
 @media (hover: hover) and (pointer: fine) {
   .project-card {
-    position: relative;
-    /* Use individual translate property to avoid conflict with reveal transform */
-    transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1), 
-                border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  
-  .project-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-lg);
-    background: radial-gradient(
-      600px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--color-accent) 8%, transparent),
-      transparent 40%
-    );
-    opacity: 0;
-    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-    z-index: 0;
-  }
-  
-  .project-card > * {
-    position: relative;
-    z-index: 1;
-  }
-  
+
   .project-card:hover {
-    translate: 0 -4px;
-    border-color: var(--color-accent);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 12%, transparent);
+    translate: 0 -2px;
+    border-color: var(--color-border-strong);
   }
-  
-  .project-card:hover::before {
-    opacity: 1;
-  }
-  
-  .arrow {
+
+  .arrow,
+  .card-tail-cue {
     display: inline-block;
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  
-  .project-card:hover .arrow {
-    transform: translateX(6px);
+
+  .project-card:hover .arrow,
+  .project-card:hover .card-tail-cue {
+    transform: translateX(3px);
   }
 }
 
@@ -224,25 +190,23 @@ html[data-scroll-dir="up"] {
   bottom: -4px;
   left: 0;
   width: 0;
-  height: 2px;
+  height: 1.5px;
   background: var(--color-accent);
-  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-links a:hover::after,
-.nav-links a:focus-visible::after {
+.nav-links a:focus-visible::after,
+.nav-links a.active::after {
   width: 100%;
-}
-
-.nav-links a.active {
-  color: var(--color-accent);
 }
 
 /* Tag hover */
 .tag {
-  transition: background 150ms cubic-bezier(0.22, 1, 0.36, 1), 
-              border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-              color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tag:hover {
@@ -251,38 +215,18 @@ html[data-scroll-dir="up"] {
   border-color: var(--color-accent);
 }
 
-/* Theme toggle rotation */
-.theme-icon {
-  display: inline-block;
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-toggle-active .theme-icon {
-  transform: rotate(180deg);
-}
-
-/* Theme transition class - only while toggling */
-html.theme-transitioning,
-html.theme-transitioning * {
-  transition: background-color 300ms cubic-bezier(0.22, 1, 0.36, 1), 
-              color 300ms cubic-bezier(0.22, 1, 0.36, 1), 
-              border-color 300ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
 /* Header scroll state */
 header.scrolled {
-  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: color-mix(in srgb, var(--color-border) 60%, transparent);
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--color-border-strong);
 }
 
 /* Section hairline animation */
 .section-line {
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 200ms;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 120ms;
 }
 
 .section-header.revealed .section-line {
@@ -294,20 +238,18 @@ header.scrolled {
   position: fixed;
   top: 0;
   left: 0;
-  height: 3px;
+  height: 2px;
   background: var(--color-accent);
   width: 0%;
   z-index: 1000;
   transition: width 100ms ease-out;
 }
 
-/* TOC active section highlight */
 .toc a.active {
   color: var(--color-accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* Reduced motion - disable all animations and transitions */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -316,8 +258,7 @@ header.scrolled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  
-  /* Make content immediately visible */
+
   .js .hero .hero-identity .portrait,
   .js .hero .label,
   .js .hero h1,
@@ -332,7 +273,7 @@ header.scrolled {
     transform: none !important;
     animation: none !important;
   }
-  
+
   .js .hero.is-reset .hero-identity .portrait,
   .js .hero.is-reset .label,
   .js .hero.is-reset h1,
@@ -346,37 +287,33 @@ header.scrolled {
     opacity: 1 !important;
     transform: none !important;
   }
-  
+
   .js .reveal {
     opacity: 1 !important;
     transform: none !important;
   }
-  
+
   .status-dot::after {
     animation: none !important;
   }
-  
-  .theme-icon {
-    transition: none !important;
-  }
-  
+
   .js .profile-card .line {
     opacity: 1 !important;
     animation: none !important;
   }
-  
+
   .js .hero.is-reset .profile-card .line {
     opacity: 1 !important;
   }
-  
+
   .profile-card .caret {
     animation: none !important;
     opacity: 1 !important;
   }
-  
+
   .js .highlight::after,
   .js .hero.is-reset .highlight::after {
     animation: none !important;
-    background-size: 100% 100% !important;
+    transform: scaleX(1) !important;
   }
 }
