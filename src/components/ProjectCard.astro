@@ -1,4 +1,9 @@
 ---
+export interface RepoLink {
+  label: string;
+  url: string;
+}
+
 interface Props {
   title: string;
   summary: string;
@@ -6,33 +11,104 @@ interface Props {
   duration: string;
   slug: string;
   highlights: string[];
+  repos: RepoLink[];
   index: number;
+  status: string;
+  statusGroup: 'completed-api' | 'prototype' | 'in-development';
+  recognition?: string;
   isDraft?: boolean;
 }
 
-const { title, summary, role, duration, slug, highlights, index, isDraft } = Astro.props;
+const {
+  title,
+  summary,
+  role,
+  duration,
+  slug,
+  highlights,
+  repos,
+  index,
+  status,
+  statusGroup,
+  recognition,
+  isDraft,
+} = Astro.props;
+
+const statusShape =
+  statusGroup === 'completed-api' ? 'dot' : statusGroup === 'prototype' ? 'diamond' : 'ring';
+const isMultiRepo = repos.length > 1;
+const primaryRepo = repos[0];
 ---
 
-<article class="project-card">
-  {isDraft && <span class="badge badge-draft">Draft</span>}
-  
-  <div class="card-eyebrow">
-    {String(index).padStart(2, '0')} · {role} · {duration}
+<article
+  id={`project-${slug}`}
+  class={`project-card bp-top-sweep ${isMultiRepo ? 'project-card--multi' : ''}`}
+  data-project-slug={slug}
+  data-project-status={statusGroup}
+>
+  <div class="card-body">
+    <div class="card-top-row">
+      <div class="card-eyebrow">
+        {String(index).padStart(2, '0')} · {role} · {duration}
+      </div>
+      <span class="card-status-pill">
+        <span class={`bp-shape bp-shape--${statusShape}`} aria-hidden="true"></span>
+        <span>{status}</span>
+      </span>
+    </div>
+
+    {recognition && <div class="card-recognition">◆ {recognition}</div>}
+    {isDraft && <span class="badge badge-draft">Draft</span>}
+
+    <h3 class="card-title">
+      {isMultiRepo ? (
+        <span>{title}</span>
+      ) : (
+        <a
+          href={primaryRepo.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-stretched-link"
+          aria-label={`${title} — View Repository on GitHub (opens in new tab)`}
+        >
+          {title} <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      )}
+    </h3>
+
+    <p class="card-summary">{summary}</p>
+
+    <ul class="card-tags" aria-label="Technologies">
+      {highlights.map((tech) => (
+        <li class="tag-item">{tech}</li>
+      ))}
+    </ul>
   </div>
-  
-  <h3 class="card-title">
-    <a href={`/work/${slug}`}>
-      {title} <span class="arrow" aria-hidden="true">→</span>
-    </a>
-  </h3>
-  
-  <p class="card-summary">{summary}</p>
-  
-  <ul class="card-tags" aria-label="Technologies">
-    {highlights.map((tech) => (
-      <li class="tag-item">{tech}</li>
-    ))}
-  </ul>
+
+  {isMultiRepo ? (
+    <div class="card-log-foot card-log-foot--multi">
+      <div class="card-repo-actions">
+        {repos.map((repo, rIdx) => (
+          <a
+            href={repo.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class={`card-repo-btn ${rIdx === 0 ? 'card-repo-btn--primary' : ''}`}
+            aria-label={`${title} — ${repo.label} repository on GitHub (opens in new tab)`}
+          >
+            <span>{repo.label}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+      <span class="card-hash" aria-hidden="true">2 REPOS</span>
+    </div>
+  ) : (
+    <div class="card-log-foot" aria-hidden="true">
+      <span class="card-tail-cue">View Repository ↗</span>
+      <span class="card-hash">GITHUB · {slug.toUpperCase()}</span>
+    </div>
+  )}
 </article>
 
 <style>
@@ -40,100 +116,195 @@ const { title, summary, role, duration, slug, highlights, index, isDraft } = Ast
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: var(--space-lg);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    transition: 
-      border-color var(--transition-fast),
-      background-color var(--transition-fast),
-      transform var(--transition-base);
-  }
-  
-  .project-card:hover {
+    scroll-margin-top: calc(var(--header-height, 57px) + 20px);
     background: var(--color-surface);
-    border-color: var(--color-accent);
-    transform: translateY(-2px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-panel);
   }
-  
+
   .project-card:focus-within {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    border-color: var(--color-accent);
   }
-  
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--space-lg);
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    flex-wrap: wrap;
+  }
+
+  .card-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+  }
+
+  .card-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-text-prose);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.15rem 0.45rem;
+  }
+
+  .card-recognition {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.45rem;
+    margin-bottom: var(--space-sm);
+    align-self: flex-start;
+  }
+
   .badge {
     margin-bottom: var(--space-sm);
+    align-self: flex-start;
   }
-  
-  .card-eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-md);
-  }
-  
+
   .card-title {
     font-size: var(--text-xl);
     font-weight: 600;
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--space-sm);
     line-height: var(--leading-snug);
   }
-  
-  .card-title a {
+
+  .card-stretched-link {
     color: var(--color-text);
     text-decoration: none;
   }
-  
-  .card-title a::after {
+
+  .card-stretched-link::after {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: var(--radius-lg);
+    inset: 0;
+    border-radius: var(--radius-2xl);
+    z-index: 4;
   }
-  
+
+  .card-stretched-link:focus-visible {
+    outline: none;
+  }
+
+  .card-stretched-link:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
   .arrow {
     display: inline-block;
-    transition: transform var(--transition-fast);
   }
-  
-  .project-card:hover .arrow {
-    transform: translateX(4px);
-  }
-  
+
   .card-summary {
-    color: var(--color-text-muted);
+    color: var(--color-text-prose);
     margin-bottom: auto;
     padding-bottom: var(--space-lg);
     line-height: var(--leading-relaxed);
     text-wrap: pretty;
   }
-  
+
   .card-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
     list-style: none;
     padding: 0;
   }
-  
+
   .tag-item {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-xs);
-    padding: var(--space-xs) var(--space-md);
-    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-surface-subtle);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
+    border-radius: var(--radius-md);
+    color: var(--color-text-prose);
   }
-  
+
+  .card-log-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 0.6rem var(--space-lg);
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-subtle);
+    border-bottom-left-radius: calc(var(--radius-2xl) - 1px);
+    border-bottom-right-radius: calc(var(--radius-2xl) - 1px);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+  }
+
+  .card-log-foot--multi {
+    flex-wrap: wrap;
+    padding: 0.65rem var(--space-lg);
+  }
+
+  .card-repo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .card-repo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 0.34rem 0.68rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .card-repo-btn--primary {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  .card-repo-btn:hover {
+    background: var(--color-accent-hover);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent-hover);
+  }
+
+  .card-hash {
+    color: var(--color-text-subtle);
+    white-space: nowrap;
+  }
+
   @media (max-width: 360px) {
-    .project-card {
+    .card-body {
       padding: var(--space-md);
     }
-    
+
     .card-title {
       font-size: var(--text-lg);
     }

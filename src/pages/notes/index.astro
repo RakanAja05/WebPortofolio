@@ -12,21 +12,20 @@ const description = 'Technical notes on backend engineering, data systems, and s
 <BaseLayout title={title} description={description}>
   <div class="container">
     <header class="page-header">
+      <span class="page-eyebrow">~/notes $ ls -la</span>
       <h1>Engineering Notes</h1>
       <p class="page-intro">
         Technical notes on backend engineering, data systems, and software architecture.
       </p>
     </header>
-    
+
     {notes.length === 0 ? (
       <p class="empty">No published notes yet. Check back soon.</p>
     ) : (
       <div class="notes-grid">
         {notes.map((note) => (
-          <article class="note-card">
-            {note.data.draft && isDev && (
-              <span class="badge badge-draft">Draft</span>
-            )}
+          <article class="note-card bp-top-sweep">
+            {note.data.draft && isDev && <span class="badge badge-draft">Draft</span>}
             <a href={`/notes/${note.id}`} class="note-link">
               <h2>{note.data.title}</h2>
               <p class="note-summary">{note.data.summary}</p>
@@ -35,7 +34,7 @@ const description = 'Technical notes on backend engineering, data systems, and s
                   {note.data.publishedAt.toLocaleDateString('en-US', {
                     year: 'numeric',
                     month: 'long',
-                    day: 'numeric'
+                    day: 'numeric',
                   })}
                 </time>
                 <div class="note-tags">
@@ -58,59 +57,71 @@ const description = 'Technical notes on backend engineering, data systems, and s
     margin: 0 auto;
     padding: var(--space-4xl) var(--space-xl);
   }
-  
+
   .page-header {
     margin-bottom: var(--space-3xl);
   }
-  
+
+  .page-eyebrow {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-sm);
+  }
+
   .page-header h1 {
     font-size: var(--text-4xl);
     margin-bottom: var(--space-md);
   }
-  
+
   .page-intro {
     font-size: var(--text-xl);
-    color: var(--color-text-muted);
+    color: var(--color-text-prose);
     max-width: var(--width-prose);
   }
-  
+
   .empty {
     color: var(--color-text-muted);
     text-align: center;
-    padding: var(--space-4xl) 0;
+    padding: var(--space-3xl) var(--space-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
   }
-  
+
   .notes-grid {
     display: grid;
     gap: var(--space-xl);
   }
-  
+
   .note-card {
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-panel);
   }
-  
+
   .note-card:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-border-strong);
   }
-  
+
   .note-link {
     display: block;
     padding: var(--space-xl);
     color: var(--color-text);
   }
-  
+
   .note-card h2 {
     font-size: var(--text-2xl);
     margin-bottom: var(--space-sm);
   }
-  
+
   .note-summary {
-    color: var(--color-text-muted);
+    color: var(--color-text-prose);
     margin-bottom: var(--space-lg);
   }
-  
+
   .note-meta {
     display: flex;
     align-items: center;
@@ -118,25 +129,25 @@ const description = 'Technical notes on backend engineering, data systems, and s
     gap: var(--space-md);
     flex-wrap: wrap;
   }
-  
+
   .note-meta time {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
     color: var(--color-text-muted);
   }
-  
+
   .note-tags {
     display: flex;
     gap: var(--space-xs);
     flex-wrap: wrap;
   }
-  
+
   .tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     padding: var(--space-xs) var(--space-sm);
-    background: var(--color-surface);
+    background: var(--color-surface-subtle);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
   }
 </style>

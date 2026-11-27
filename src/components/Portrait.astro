@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -8,16 +9,19 @@ interface Props {
 const { variant } = Astro.props;
 
 // Eager import with glob for graceful degradation
-const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/portrait.{jpg,jpeg,png,webp}', { eager: true });
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/images/portrait.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
 const imageEntries = Object.entries(images);
 const imageData = imageEntries.length > 0 ? imageEntries[0][1].default : null;
 
 const alt = 'Portrait of Muhammad Rakan Hibrizi';
 
-// Dimensions based on variant
-const dimensions = variant === 'avatar' 
-  ? { width: 144, height: 144 } // 72px at 2x
-  : { width: 640, height: 800 }; // 4:5 aspect ratio
+const dimensions =
+  variant === 'avatar'
+    ? { width: 144, height: 144 }
+    : { width: 640, height: 800 };
 
 const loading = variant === 'avatar' ? 'eager' : 'lazy';
 ---
@@ -31,7 +35,7 @@ const loading = variant === 'avatar' ? 'eager' : 'lazy';
       height={dimensions.height}
       loading={loading}
       decoding="async"
-      formats={['webp', 'avif']}
+      format="webp"
       quality={85}
     />
   </div>
@@ -42,56 +46,40 @@ const loading = variant === 'avatar' ? 'eager' : 'lazy';
     position: relative;
     flex-shrink: 0;
   }
-  
+
   .portrait img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: var(--portrait-pos, 50% 20%);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-2xl);
     border: 1px solid var(--color-border);
+    filter: grayscale(100%) contrast(1.04);
   }
-  
-  .portrait::after {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: var(--radius-lg);
-    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-    pointer-events: none;
-  }
-  
+
   .portrait-avatar {
     width: 72px;
     height: 72px;
   }
-  
-  .portrait-avatar img {
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent) 15%, transparent);
-  }
-  
+
   .portrait-portrait {
     width: min(100%, 320px);
     aspect-ratio: 4 / 5;
     max-width: 240px;
   }
-  
-  .portrait-portrait img {
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 12%, transparent);
-  }
-  
+
   @media (max-width: 768px) {
     .portrait-avatar {
       width: 64px;
       height: 64px;
     }
-    
+
     .portrait-portrait {
       max-width: 240px;
     }
   }
-  
+
   @media (max-width: 360px) {
     .portrait-avatar {
       width: 56px;
