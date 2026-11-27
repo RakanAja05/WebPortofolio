@@ -1,0 +1,276 @@
+---
+import type { SectionId } from '../blueprint/engine/types';
+
+interface OrgDiamond {
+  at: number;
+  label: string;
+}
+
+interface OrgRowSpec {
+  id: string;
+  org: string;
+  orgKey: 'komatik' | 'gdgoc';
+  role: string;
+  current?: boolean;
+  shape: 'dot' | 'ring' | 'diamond';
+  barStart: number;
+  barEnd: number;
+  barVariant: 'solid' | 'past' | 'hatch';
+  barCaption: string;
+  period: string;
+  duration: string;
+  focus: string;
+  details: string;
+  diamonds?: OrgDiamond[];
+}
+
+interface Props {
+  sectionId?: SectionId;
+}
+
+const { sectionId = 'sec03' } = Astro.props;
+
+// 25-month axis: Nov 2024 (0%) -> Nov 2026 / Present (100%)
+const axisTicks = [
+  { label: 'NOV 24', pct: 0, edge: 'start' },
+  { label: 'APR 25', pct: 20 },
+  { label: 'OCT 25', pct: 44 },
+  { label: 'JAN 26', pct: 56 },
+  { label: 'JUN 26', pct: 76 },
+  { label: 'NOW (NOV 26)', pct: 100, edge: 'end' },
+];
+
+const orgRows: OrgRowSpec[] = [
+  {
+    id: 'komatik-vh',
+    org: 'KOMATIK UGM',
+    orgKey: 'komatik',
+    role: 'Vice Head of Competitive Programming Division',
+    current: true,
+    shape: 'dot',
+    barStart: 0.56,
+    barEnd: 1.0,
+    barVariant: 'solid',
+    barCaption: 'Jan 2026 – Present · 11 mo',
+    period: 'Jan 2026 – Present',
+    duration: '11 mo',
+    focus: 'Algorithms & Critical Thinking',
+    details:
+      'Assisting the division head in managing recruitment (authoring the guidebook, interviewing candidates, and evaluating algorithmic skills) and coordinating regular learning sessions (planning materials and scheduling instructors).',
+    diamonds: [{ at: 0.56, label: 'Promoted · Vice Head' }],
+  },
+  {
+    id: 'komatik-js',
+    org: 'KOMATIK UGM',
+    orgKey: 'komatik',
+    role: 'Junior Staff of Competitive Programming Division',
+    shape: 'ring',
+    barStart: 0.0,
+    barEnd: 0.6,
+    barVariant: 'past',
+    barCaption: 'Nov 2024 – Jan 2026 · 1 yr 3 mo',
+    period: 'Nov 2024 – Jan 2026',
+    duration: '1 yr 3 mo',
+    focus: 'Competitive Programming',
+    details:
+      'Active member and junior staff in the Competitive Programming Division at KOMATIK UGM prior to promotion to Vice Head in Jan 2026.',
+    diamonds: [{ at: 0.02, label: 'Nov 2024' }],
+  },
+  {
+    id: 'gdgoc-be',
+    org: 'Google Developer Group on Campus UGM',
+    orgKey: 'gdgoc',
+    role: 'Hacker Backend Developer',
+    shape: 'diamond',
+    barStart: 0.44,
+    barEnd: 0.68,
+    barVariant: 'hatch',
+    barCaption: 'Oct 2025 – Mar 2026 · 6 mo',
+    period: 'Oct 2025 – Mar 2026',
+    duration: '6 mo',
+    focus: 'Laravel & Software Development',
+    details:
+      'Worked on backend development using Laravel and collaborative software engineering workflows during the 2025–2026 GDGoC UGM cycle.',
+    diamonds: [{ at: 0.44, label: 'Laravel & Backend' }],
+  },
+];
+---
+
+<div class="bp-timeline-runway" data-timeline-runway>
+<div class="bp-panel" data-bp-stage data-section-stage={sectionId}>
+  <!-- Sticky Terminal Bar (Compacts smoothly via --k in [0, 1]) -->
+  <div class="bp-sticky-bar">
+    <div class="bp-sticky-left" data-sticky-left>
+      <span class="bp-prompt">
+        <span class="bp-prompt-path">~/organizations $</span> timeline --graph --range=2024..2026
+      </span>
+    </div>
+    <div class="bp-sticky-right">
+      <span class="bp-sticky-meta" data-sticky-meta>2 orgs · 3 roles</span>
+      <span class="bp-sticky-status" data-bp-stage-status>C0 STATIC</span>
+    </div>
+    <div class="bp-sticky-progress" aria-hidden="true"></div>
+  </div>
+
+  <!-- Interactive Organization Filter Bar (Activated by C2) -->
+  <div class="bp-filter-row">
+    <div class="bp-filter-bar" data-filter-bar role="group" aria-label="Filter organization timeline">
+      <span class="bp-filter-slider" data-filter-slider aria-hidden="true"></span>
+      <button type="button" class="bp-filter-btn" data-filter-value="all" aria-pressed="true">
+        All (3)
+      </button>
+      <button type="button" class="bp-filter-btn" data-filter-value="komatik" aria-pressed="false">
+        ● KOMATIK UGM (2)
+      </button>
+      <button type="button" class="bp-filter-btn" data-filter-value="gdgoc" aria-pressed="false">
+        ◆ GDGoC UGM (1)
+      </button>
+    </div>
+    <span class="bp-sticky-meta" aria-hidden="true">25-MONTH SPAN · SCROLL TO SCRUB</span>
+  </div>
+
+  <!-- Chunk 0: Static SSR Organization Timeline (Zero CLS) -->
+  <div class="bp-track-stage" data-bp-c0>
+    <div class="bp-track-axis" aria-hidden="true">
+      <span>ORGANIZATION / ROLE</span>
+      <div class="bp-axis-proportional">
+        {axisTicks.map((tick) => (
+          <span
+            class={`bp-axis-tick ${tick.edge === 'start' ? 'bp-axis-tick--start' : tick.edge === 'end' ? 'bp-axis-tick--end' : ''}`}
+            style={`left: ${tick.pct}%;`}
+          >
+            {tick.label}
+          </span>
+        ))}
+      </div>
+      <span style="text-align: right;">PERIOD</span>
+    </div>
+
+    <div class="bp-track-body" data-track-body>
+      <!-- Playhead & proportional axis guidelines -->
+      <div class="bp-playhead-overlay" data-playhead-overlay aria-hidden="true">
+        <span class="bp-axis-guide" style="left: 20%;"></span>
+        <span class="bp-axis-guide" style="left: 44%;"></span>
+        <span class="bp-axis-guide" style="left: 56%;"></span>
+        <span class="bp-axis-guide" style="left: 76%;"></span>
+        <span class="bp-head-marker">
+          <span class="bp-head-tag">HEAD</span>
+        </span>
+        <div class="bp-playhead" data-playhead>
+          <span class="bp-playhead-pill" data-playhead-pill>NOV 2024</span>
+        </div>
+      </div>
+
+      {orgRows.map((row, idx) => {
+        const leftPct = (row.barStart * 100).toFixed(2);
+        const widthPct = ((row.barEnd - row.barStart) * 100).toFixed(2);
+        const barClass =
+          row.barVariant === 'past'
+            ? 'bp-bar-fill bp-bar-fill--past'
+            : row.barVariant === 'hatch'
+              ? 'bp-bar-fill bp-bar-fill--hatch'
+              : 'bp-bar-fill';
+
+        return (
+          <div
+            class="bp-track-row"
+            tabindex="0"
+            role="button"
+            data-org-row={row.id}
+            data-org-key={row.orgKey}
+            data-org-name={row.org}
+            data-org-role={row.role}
+            data-org-period={`${row.period} (${row.duration})`}
+            data-org-focus={row.focus}
+            data-org-details={row.details}
+            data-selected={idx === 0 ? 'true' : 'false'}
+          >
+            <div class="bp-org-role-meta">
+              <span class={`bp-shape bp-shape--${row.shape}`} aria-hidden="true"></span>
+              <div class="bp-org-text">
+                <span class="bp-org-name-row">
+                  <span class="bp-org-name">{row.org}</span>
+                  {row.current && <span class="bp-current-badge">CURRENT</span>}
+                </span>
+                <span class="bp-role-title">{row.role}</span>
+              </div>
+            </div>
+
+            <div class="bp-track-lane" aria-hidden="true">
+              <div
+                class={barClass}
+                data-bar-fill
+                data-start={String(row.barStart)}
+                data-end={String(row.barEnd)}
+                style={`left: ${leftPct}%; width: ${widthPct}%;`}
+              >
+                <span class="bp-bar-caption">{row.barCaption}</span>
+              </div>
+
+              {row.diamonds?.map((d) => {
+                const posPct = (d.at * 100).toFixed(2);
+                return (
+                  <>
+                    <span
+                      class="bp-diamond"
+                      data-diamond
+                      data-at={String(d.at)}
+                      style={`left: ${posPct}%;`}
+                    ></span>
+                    <span
+                      class="bp-node-pill"
+                      data-node-pill
+                      data-at={String(d.at)}
+                      style={`left: ${posPct}%;`}
+                    >
+                      {d.label}
+                    </span>
+                  </>
+                );
+              })}
+            </div>
+
+            <span class="bp-track-metric">
+              {row.period}
+              <small>{row.duration}</small>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  <!-- Contextual Role Detail Panel (Synced on Hover / Click in C2) -->
+  <div class="bp-org-inspector" data-org-detail>
+    <div class="bp-org-inspector-head">
+      <span class="bp-org-inspector-title" data-org-detail-title>
+        KOMATIK UGM · Vice Head of Competitive Programming Division (Jan 2026 – Present · 11 mo)
+      </span>
+      <span class="bp-org-inspector-focus" data-org-detail-focus>
+        Algorithms &amp; Critical Thinking
+      </span>
+    </div>
+    <p class="bp-org-inspector-desc" data-org-detail-desc>
+      {orgRows[0].details}
+    </p>
+  </div>
+
+  <!-- Chunk 1 & Chunk 2 Mount Anchors -->
+  <div data-bp-c1 hidden aria-hidden="true"></div>
+  <div data-bp-c2 hidden aria-hidden="true"></div>
+
+  <!-- X-Ray Inspection Pill -->
+  <span class="bp-xray-tag" data-bp-xray-tag>
+    {sectionId.toUpperCase()} :: C0:READY • C1:IDLE • C2:IDLE
+  </span>
+
+  <!-- Footer Log -->
+  <div class="bp-log-footer">
+    <span class="bp-log-footer-left">
+      <span class="bp-end-badge">(END)</span>
+      <span>KOMATIK UGM 2y 1m · GDGoC UGM 6m</span>
+    </span>
+    <span data-footer-role>Selected: Vice Head · Competitive Programming</span>
+  </div>
+</div>
+</div>

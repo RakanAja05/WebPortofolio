@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import StreamInspectorHUD from '../components/StreamInspectorHUD.astro';
 
 interface Props {
   title: string;
@@ -8,70 +9,74 @@ interface Props {
 
 const { title, description } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const siteUrl = Astro.site?.toString() || 'https://example.com'; // TODO(owner): Update site in astro.config.mjs
+const siteUrl = Astro.site?.toString() || 'https://rakanizi.dev';
 const ogImageUrl = new URL('/og-image.svg', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="monochrome-light" data-xray="false" data-site-url={siteUrl}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
-    
+
     <title>{title}</title>
     <meta name="description" content={description} />
-    
+
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
-    
+
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    
+
     <script is:inline>
-      document.documentElement.classList.add('first-paint');
-      try {
-        const stored = localStorage.getItem('theme');
-        const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.classList.add('js');
-      } catch (e) {}
+      document.documentElement.classList.add('first-paint', 'js');
     </script>
-    
-    <!-- Fontsource is bundled, no need for preload -->
   </head>
   <body>
+    <div class="bp-canvas-grid" aria-hidden="true"></div>
     <a href="#main" class="skip-link">Skip to content</a>
-    
-    <header>
-      <nav>
+
+    <header id="site-header">
+      <nav aria-label="Primary">
         <div class="nav-container">
-          <a href="/" class="nav-brand">Muhammad Rakan Hibrizi</a>
+          <a href="/" class="nav-brand">
+            <span class="nav-brand-dot" aria-hidden="true"></span>
+            <span>Muhammad Rakan Hibrizi</span>
+          </a>
           <ul class="nav-links">
             <li><a href="/#work">Work</a></li>
             <li><a href="/#about">About</a></li>
             <li><a href="/#contact">Contact</a></li>
           </ul>
-          <button id="theme-toggle" aria-label="Toggle theme">
-            <span class="theme-icon">◐</span>
+          <button
+            type="button"
+            id="xray-toggle"
+            class="xray-btn"
+            aria-label="Toggle X-Ray Structural Mode"
+            aria-pressed="false"
+          >
+            <span aria-hidden="true">◆</span>
+            <span>[X-RAY]</span>
           </button>
         </div>
       </nav>
     </header>
-    
+
     <main id="main">
       <slot />
     </main>
-    
+
     <footer>
       <div class="footer-container">
         <p>&copy; {new Date().getFullYear()} Muhammad Rakan Hibrizi</p>
+        <span class="footer-coords" aria-hidden="true">YOGYAKARTA, ID · MONOCHROME TECHNICAL LOG</span>
         <div class="footer-links">
           <a href="mailto:rakanhibrizi00@gmail.com">Email</a>
           <a href="https://github.com/RakanAja05" target="_blank" rel="noopener">GitHub</a>
@@ -79,47 +84,174 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
         </div>
       </div>
     </footer>
-    
+
+    <StreamInspectorHUD />
+
     <script>
-      // Mark first paint complete
+      import { getAssetStreamEngine } from '../blueprint/engine/AssetStreamEngine';
+      import type { EngineSnapshot, SectionId } from '../blueprint/engine/types';
+
       window.addEventListener('load', () => {
         document.documentElement.classList.remove('first-paint');
       });
-      
-      // Theme toggle with transition class and rotation
-      const toggle = document.getElementById('theme-toggle');
-      
-      toggle?.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme') || 'light';
-        const next = current === 'light' ? 'dark' : 'light';
-        
-        // Add transition class
-        document.documentElement.classList.add('theme-transitioning');
-        toggle.classList.add('theme-toggle-active');
-        
-        document.documentElement.setAttribute('data-theme', next);
-        
-        try {
-          localStorage.setItem('theme', next);
-        } catch (e) {}
-        
-        // Remove transition class after animation
-        setTimeout(() => {
-          document.documentElement.classList.remove('theme-transitioning');
-          toggle.classList.remove('theme-toggle-active');
-        }, 300);
+
+      // Keep --header-height synchronized with actual sticky <header> height
+      const siteHeader = document.getElementById('site-header');
+      if (siteHeader) {
+        const syncHeaderHeight = () => {
+          document.documentElement.style.setProperty(
+            '--header-height',
+            `${siteHeader.offsetHeight}px`
+          );
+        };
+        syncHeaderHeight();
+        const headerRo = new ResizeObserver(syncHeaderHeight);
+        headerRo.observe(siteHeader);
+      }
+
+      const engine = getAssetStreamEngine();
+      engine.init();
+
+      const headerXRayBtn = document.getElementById('xray-toggle');
+      headerXRayBtn?.addEventListener('click', () => {
+        engine.toggleXRay();
       });
-      
-      // Replay-capable scroll reveal with two-observer system
+
+      const pillTrigger = document.getElementById('hud-pill-trigger');
+      const hudDrawer = document.getElementById('hud-drawer');
+      const closeBtn = document.getElementById('hud-close-btn');
+      const pillFpsEl = document.getElementById('hud-pill-fps');
+      const kpiFpsEl = document.getElementById('hud-kpi-fps');
+      const kpiKbEl = document.getElementById('hud-kpi-kb');
+      const kpiDeferredEl = document.getElementById('hud-kpi-deferred');
+      const kpiLoopsEl = document.getElementById('hud-kpi-loops');
+      const replayBannerEl = document.getElementById('hud-replay-banner');
+      const pipelineWrapEl = document.getElementById('hud-pipeline-wrap');
+      const pipelineRowsEl = document.getElementById('hud-pipeline-rows');
+      const staticNoteEl = document.getElementById('hud-static-note');
+      const btnXRay = document.getElementById('hud-btn-xray') as HTMLButtonElement | null;
+      const stateXRay = document.getElementById('hud-state-xray');
+      const btnReplay = document.getElementById('hud-btn-replay') as HTMLButtonElement | null;
+      const stateReplay = document.getElementById('hud-state-replay');
+      const btnSaveData = document.getElementById('hud-btn-savedata') as HTMLButtonElement | null;
+      const stateSaveData = document.getElementById('hud-state-savedata');
+
+      const setDrawerOpen = (open: boolean) => {
+        if (!hudDrawer || !pillTrigger) {
+          return;
+        }
+        hudDrawer.hidden = !open;
+        pillTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      pillTrigger?.addEventListener('click', () => {
+        if (!hudDrawer) {
+          return;
+        }
+        setDrawerOpen(hudDrawer.hidden);
+      });
+
+      closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+
+      btnXRay?.addEventListener('click', () => {
+        engine.toggleXRay();
+      });
+
+      btnSaveData?.addEventListener('click', () => {
+        engine.toggleSaveData();
+      });
+
+      btnReplay?.addEventListener('click', () => {
+        void engine.replaySlow3G();
+      });
+
+      const SECTION_ORDER: SectionId[] = ['sec00', 'sec01', 'sec02', 'sec03', 'sec04'];
+
+      const renderHUD = (snap: EngineSnapshot) => {
+        if (pillFpsEl) pillFpsEl.textContent = String(snap.fps);
+        if (kpiFpsEl) kpiFpsEl.textContent = String(snap.fps);
+        if (kpiKbEl) {
+          kpiKbEl.textContent = `${(snap.streamedJsBytes / 1024).toFixed(1)} / ${(snap.totalJsBytes / 1024).toFixed(1)} KB`;
+        }
+        if (kpiDeferredEl) {
+          kpiDeferredEl.textContent = `${snap.deferredJsPct}% (${(snap.deferredJsBytes / 1024).toFixed(1)}/${(snap.totalJsBytes / 1024).toFixed(1)}KB)`;
+        }
+        if (kpiLoopsEl) kpiLoopsEl.textContent = String(snap.activeLoops);
+
+        if (btnXRay && stateXRay) {
+          btnXRay.setAttribute('aria-pressed', snap.xrayMode ? 'true' : 'false');
+          stateXRay.textContent = snap.xrayMode ? 'ON' : 'OFF';
+        }
+
+        if (btnSaveData && stateSaveData) {
+          btnSaveData.setAttribute('aria-pressed', snap.saveDataMode ? 'true' : 'false');
+          stateSaveData.textContent = snap.saveDataMode ? 'ON' : 'OFF';
+        }
+
+        if (btnReplay && stateReplay) {
+          btnReplay.disabled = snap.replayingSlow3G || !snap.hasBlueprintSections;
+          stateReplay.textContent = snap.replayingSlow3G ? 'STREAMING...' : 'RUN';
+        }
+
+        if (replayBannerEl) {
+          replayBannerEl.hidden = !snap.replayProgressText;
+          replayBannerEl.textContent = snap.replayProgressText;
+        }
+
+        if (pipelineWrapEl && staticNoteEl) {
+          pipelineWrapEl.hidden = !snap.hasBlueprintSections;
+          staticNoteEl.hidden = snap.hasBlueprintSections;
+        }
+
+        if (pipelineRowsEl && snap.hasBlueprintSections) {
+          pipelineRowsEl.replaceChildren();
+          for (const id of SECTION_ORDER) {
+            const sec = snap.sections[id];
+            const row = document.createElement('div');
+            row.className = 'hud-row';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'hud-sec-name';
+            nameEl.textContent = `${id.toUpperCase()} ${sec.label.split(' ')[0]}`;
+
+            const chunksEl = document.createElement('span');
+            chunksEl.className = 'hud-chunks';
+            (['c0', 'c1', 'c2'] as const).forEach((slot) => {
+              const box = document.createElement('span');
+              box.className = 'hud-cbox';
+              box.dataset.status = sec[slot].status;
+              box.textContent = slot.toUpperCase();
+              box.title = `${slot.toUpperCase()}: ${sec[slot].status} (${(sec[slot].bytes / 1024).toFixed(1)} KB, ${sec[slot].durationMs} ms)`;
+              chunksEl.appendChild(box);
+            });
+
+            const payloadEl = document.createElement('span');
+            payloadEl.className = 'hud-payload';
+            const totalKb = ((sec.c0.bytes + sec.c1.bytes + sec.c2.bytes) / 1024).toFixed(1);
+            const latency = sec.c1.durationMs || sec.c2.durationMs;
+            payloadEl.textContent = `${totalKb}KB · ${latency}ms`;
+
+            const stateEl = document.createElement('span');
+            stateEl.className = 'hud-state';
+            stateEl.dataset.lifecycle = sec.lifecycle;
+            stateEl.textContent = sec.lifecycle;
+
+            row.append(nameEl, chunksEl, payloadEl, stateEl);
+            pipelineRowsEl.appendChild(row);
+          }
+        }
+      };
+
+      engine.subscribe(renderHUD);
+
+      // Replay-capable scroll reveal & scrollspy
       if ('IntersectionObserver' in window) {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        
-        // Skip all observers if user prefers reduced motion
+
         if (!prefersReducedMotion) {
-          // Track scroll direction for direction-aware entrance
           let lastScrollY = window.scrollY;
           let ticking = false;
-          
+
           const updateScrollDirection = () => {
             const currentScrollY = window.scrollY;
             const direction = currentScrollY > lastScrollY ? 'down' : 'up';
@@ -127,230 +259,222 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
             lastScrollY = currentScrollY;
             ticking = false;
           };
-          
-          window.addEventListener('scroll', () => {
-            if (!ticking) {
-              window.requestAnimationFrame(updateScrollDirection);
-              ticking = true;
+
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (!ticking) {
+                window.requestAnimationFrame(updateScrollDirection);
+                ticking = true;
+              }
+            },
+            { passive: true }
+          );
+
+          const revealTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
+
+          const enterObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const existingTimer = revealTimers.get(entry.target);
+                  if (existingTimer) clearTimeout(existingTimer);
+
+                  const timer = setTimeout(() => {
+                    entry.target.classList.add('revealed');
+                    revealTimers.delete(entry.target);
+                  }, 50);
+
+                  revealTimers.set(entry.target, timer);
+                } else {
+                  const timer = revealTimers.get(entry.target);
+                  if (timer) {
+                    clearTimeout(timer);
+                    revealTimers.delete(entry.target);
+                  }
+                }
+              });
+            },
+            {
+              threshold: 0,
+              rootMargin: '0px 0px -6% 0px',
             }
-          }, { passive: true });
-          
-          // Two-observer system for replay reveals
-          const revealTimers = new WeakMap();
-          
-          // Enter observer: triggers reveal after debounce
-          const enterObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-              if (entry.isIntersecting) {
-                // Clear any existing timer
-                const existingTimer = revealTimers.get(entry.target);
-                if (existingTimer) clearTimeout(existingTimer);
-                
-                // Add revealed class after debounce (prevents fast-scroll artifacts)
-                const timer = setTimeout(() => {
-                  entry.target.classList.add('revealed');
-                  revealTimers.delete(entry.target);
-                }, 80);
-                
-                revealTimers.set(entry.target, timer);
-              } else {
-                // Element left before timer fired - cancel reveal
-                const timer = revealTimers.get(entry.target);
-                if (timer) {
-                  clearTimeout(timer);
-                  revealTimers.delete(entry.target);
+          );
+
+          const exitObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                  const timer = revealTimers.get(entry.target);
+                  if (timer) {
+                    clearTimeout(timer);
+                    revealTimers.delete(entry.target);
+                  }
+                  entry.target.classList.remove('revealed');
                 }
-              }
-            });
-          }, {
-            threshold: 0,
-            rootMargin: '0px 0px -8% 0px'
-          });
-          
-          // Exit observer: removes revealed class when completely out of viewport
-          const exitObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-              if (!entry.isIntersecting) {
-                // Cancel any pending timer
-                const timer = revealTimers.get(entry.target);
-                if (timer) {
-                  clearTimeout(timer);
-                  revealTimers.delete(entry.target);
-                }
-                
-                // Remove revealed class (instant reset while off-screen)
-                entry.target.classList.remove('revealed');
-              }
-            });
-          }, {
-            threshold: 0,
-            rootMargin: '0px'
-          });
-          
-          // Observe all revealable elements with both observers
-          const observeElement = (el) => {
+              });
+            },
+            {
+              threshold: 0,
+              rootMargin: '0px',
+            }
+          );
+
+          const observeElement = (el: Element) => {
             el.classList.add('reveal');
             enterObserver.observe(el);
             exitObserver.observe(el);
           };
-          
-          // Reveal section headers
+
           document.querySelectorAll('.section-header').forEach(observeElement);
-          
-          // Reveal project cards with stagger
-          document.querySelectorAll('.project-card').forEach((el, i) => {
-            el.style.setProperty('--i', Math.min(i, 6));
+
+          document.querySelectorAll<HTMLElement>('.project-card').forEach((el, i) => {
+            el.style.setProperty('--i', String(Math.min(i, 6)));
             observeElement(el);
           });
-          
-          // Reveal stack groups with stagger
-          document.querySelectorAll('.stack-group').forEach((el, i) => {
-            el.style.setProperty('--i', Math.min(i, 6));
+
+          document.querySelectorAll<HTMLElement>('.stack-group').forEach((el, i) => {
+            el.style.setProperty('--i', String(Math.min(i, 6)));
             observeElement(el);
           });
-          
-          // Reveal about blocks with stagger
-          document.querySelectorAll('.about-prose, .about-panel').forEach((el, i) => {
-            el.style.setProperty('--i', i);
+
+          document.querySelectorAll<HTMLElement>('.about-prose, .about-card').forEach((el, i) => {
+            el.style.setProperty('--i', String(i));
             observeElement(el);
           });
-          
-          // Reveal about portrait
-          const aboutPortrait = document.querySelector('.about-column .portrait');
+
+          const aboutPortrait = document.querySelector<HTMLElement>('.about-column .portrait');
           if (aboutPortrait) {
-            aboutPortrait.style.setProperty('--i', 0);
+            aboutPortrait.style.setProperty('--i', '0');
             observeElement(aboutPortrait);
           }
-          
-          // Reveal contact panel
+
           const contactPanel = document.querySelector('.contact-panel');
           if (contactPanel) {
             observeElement(contactPanel);
           }
-          
-          // Hero replay observer
+
           const hero = document.querySelector('.hero');
           if (hero) {
-            const heroExitObserver = new IntersectionObserver((entries) => {
-              entries.forEach(entry => {
-                if (!entry.isIntersecting) {
-                  // Hero completely out of viewport - add reset state
-                  hero.classList.add('is-reset');
-                }
-              });
-            }, {
-              threshold: 0,
-              rootMargin: '0px'
-            });
-            
-            const heroEnterObserver = new IntersectionObserver((entries) => {
-              entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                  // Hero entering viewport - remove reset to restart animations
-                  hero.classList.remove('is-reset');
-                }
-              });
-            }, {
-              threshold: 0,
-              rootMargin: '0px 0px -8% 0px'
-            });
-            
+            const heroExitObserver = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) {
+                    hero.classList.add('is-reset');
+                  }
+                });
+              },
+              { threshold: 0, rootMargin: '0px' }
+            );
+
+            const heroEnterObserver = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    hero.classList.remove('is-reset');
+                  }
+                });
+              },
+              { threshold: 0, rootMargin: '0px 0px -8% 0px' }
+            );
+
             heroExitObserver.observe(hero);
             heroEnterObserver.observe(hero);
           }
         } else {
-          // Reduced motion: immediately reveal all, no observers
-          document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
+          document.querySelectorAll('.reveal').forEach((el) => el.classList.add('revealed'));
         }
-        
-        // Header scroll state (independent of reduced motion)
-        const header = document.querySelector('header');
+
         let headerTicking = false;
-        
         const updateHeader = () => {
-          if (window.scrollY > 50) {
-            header?.classList.add('scrolled');
+          if (window.scrollY > 36) {
+            siteHeader?.classList.add('scrolled');
           } else {
-            header?.classList.remove('scrolled');
+            siteHeader?.classList.remove('scrolled');
           }
           headerTicking = false;
         };
-        
-        window.addEventListener('scroll', () => {
-          if (!headerTicking) {
-            window.requestAnimationFrame(updateHeader);
-            headerTicking = true;
-          }
-        }, { passive: true });
-        
-        // Scrollspy for nav links
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!headerTicking) {
+              window.requestAnimationFrame(updateHeader);
+              headerTicking = true;
+            }
+          },
+          { passive: true }
+        );
+
         const sections = document.querySelectorAll('section[id]');
         const navLinks = document.querySelectorAll('.nav-links a[href^="/#"]');
-        
-        const scrollspyObserver = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const id = entry.target.getAttribute('id');
-              navLinks.forEach(link => {
-                if (link.getAttribute('href') === `/#${id}`) {
-                  link.classList.add('active');
-                } else {
-                  link.classList.remove('active');
-                }
-              });
-            }
-          });
-        }, {
-          threshold: 0.5,
-          rootMargin: '-20% 0px -35% 0px'
-        });
-        
-        sections.forEach(section => scrollspyObserver.observe(section));
-        
+
+        const scrollspyObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach((link) => {
+                  if (link.getAttribute('href') === `/#${id}`) {
+                    link.classList.add('active');
+                  } else {
+                    link.classList.remove('active');
+                  }
+                });
+              }
+            });
+          },
+          { threshold: 0.4, rootMargin: '-20% 0px -35% 0px' }
+        );
+
+        sections.forEach((section) => scrollspyObserver.observe(section));
       } else {
-        // Fallback: immediately reveal all
-        document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
-      }
-      
-      // Project card spotlight effect (hover-capable devices only)
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        document.querySelectorAll('.project-card').forEach(card => {
-          card.addEventListener('pointermove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width) * 100;
-            const y = ((e.clientY - rect.top) / rect.height) * 100;
-            card.style.setProperty('--mx', `${x}%`);
-            card.style.setProperty('--my', `${y}%`);
-          });
-        });
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('revealed'));
       }
     </script>
-    
+
     <style>
       header {
         position: sticky;
         top: 0;
         z-index: 100;
-        background: var(--color-bg);
+        min-height: var(--header-height);
+        background: var(--color-surface-subtle);
         border-bottom: 1px solid var(--color-border);
+        transition:
+          background-color var(--transition-fast),
+          border-color var(--transition-fast);
       }
-      
+
       .nav-container {
         max-width: var(--width-content);
         margin: 0 auto;
-        padding: var(--space-lg) var(--space-xl);
+        padding: 0.85rem var(--space-xl);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--space-xl);
+        gap: var(--space-lg);
       }
-      
+
       .nav-brand {
+        font-family: var(--font-sans);
         font-weight: 600;
-        font-size: var(--text-lg);
+        font-size: var(--text-base);
+        letter-spacing: -0.02em;
         color: var(--color-text);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
       }
-      
+
+      .nav-brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        flex-shrink: 0;
+      }
+
       .nav-links {
         display: flex;
         gap: var(--space-xl);
@@ -358,49 +482,54 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
         padding: 0;
         margin: 0 auto 0 0;
       }
-      
+
       .nav-links a {
+        font-family: var(--font-mono);
         color: var(--color-text-muted);
-        font-size: var(--text-sm);
+        font-size: var(--text-xs);
       }
-      
-      .nav-links a:hover {
+
+      .nav-links a:hover,
+      .nav-links a.active {
         color: var(--color-text);
       }
-      
-      #theme-toggle {
-        background: none;
-        border: 1px solid var(--color-border);
+
+      .xray-btn {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border-strong);
         border-radius: var(--radius-md);
-        padding: var(--space-sm);
+        padding: 0.35rem 0.65rem;
         cursor: pointer;
         color: var(--color-text);
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        transition: border-color var(--transition-fast);
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        transition:
+          background-color var(--transition-fast),
+          color var(--transition-fast),
+          border-color var(--transition-fast);
       }
-      
-      #theme-toggle:hover {
+
+      .xray-btn:hover,
+      .xray-btn.is-active {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
         border-color: var(--color-accent);
       }
-      
-      .theme-icon {
-        font-size: 1.25rem;
-      }
-      
+
       main {
         min-height: 60vh;
       }
-      
+
       footer {
         margin-top: var(--space-4xl);
         padding: var(--space-2xl) var(--space-xl);
+        background: var(--color-surface-subtle);
         border-top: 1px solid var(--color-border);
       }
-      
+
       .footer-container {
         max-width: var(--width-content);
         margin: 0 auto;
@@ -408,36 +537,61 @@ const ogImageUrl = new URL('/og-image.svg', Astro.site);
         align-items: center;
         justify-content: space-between;
         gap: var(--space-lg);
+        flex-wrap: wrap;
       }
-      
+
       .footer-container p {
         color: var(--color-text-muted);
-        font-size: var(--text-sm);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
       }
-      
+
+      .footer-coords {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-text-subtle);
+      }
+
       .footer-links {
         display: flex;
         gap: var(--space-lg);
       }
-      
+
       .footer-links a {
-        color: var(--color-text-muted);
-        font-size: var(--text-sm);
+        font-family: var(--font-mono);
+        color: var(--color-text-prose);
+        font-size: var(--text-xs);
       }
-      
+
+      .footer-links a:hover {
+        color: var(--color-text);
+        text-decoration: underline;
+      }
+
       @media (max-width: 768px) {
         .nav-container {
-          padding: var(--space-md) var(--space-lg);
+          padding: 0.75rem var(--space-md);
+          gap: var(--space-sm);
         }
-        
+
+        .footer-coords {
+          display: none;
+        }
+
         .nav-links {
-          gap: var(--space-lg);
+          gap: var(--space-md);
         }
-        
+
         .footer-container {
           flex-direction: column;
           align-items: flex-start;
           gap: var(--space-md);
+        }
+      }
+
+      @media (max-width: 639px) {
+        footer {
+          padding-bottom: 5.25rem;
         }
       }
     </style>

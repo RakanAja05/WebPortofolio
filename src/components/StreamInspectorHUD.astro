@@ -1,0 +1,442 @@
+<aside class="stream-hud" id="stream-inspector-hud" aria-label="Progressive Asset Stream Inspector">
+  <button
+    type="button"
+    id="hud-pill-trigger"
+    class="hud-pill"
+    aria-expanded="false"
+    aria-controls="hud-drawer"
+  >
+    <span class="hud-pulse" aria-hidden="true"></span>
+    <span class="hud-pill-text">
+      SYS.STREAM • <span id="hud-pill-fps">60</span> RAF FPS • [INSPECT]
+    </span>
+  </button>
+
+  <section
+    id="hud-drawer"
+    class="hud-drawer"
+    hidden
+    aria-label="Stream Telemetry Details"
+  >
+    <header class="hud-header">
+      <div class="hud-title-group">
+        <span class="hud-eyebrow">TELEMETRY // NETWORK-VERIFIABLE</span>
+        <h2>Asset Stream Inspector</h2>
+      </div>
+      <button type="button" id="hud-close-btn" class="hud-close" aria-label="Close Stream Inspector">
+        [CLOSE ×]
+      </button>
+    </header>
+
+    <p class="hud-hr-summary">
+      Choreography scripts stream in progressive Rollup chunks (C0 Static Shell → C1 Scroll Scrub → C2 Interactive FX) and pause off-screen listeners automatically.
+    </p>
+
+    <div class="hud-kpi-grid">
+      <div
+        class="hud-kpi"
+        title="Measured via requestAnimationFrame; matches your browser display refresh rate (e.g. 60Hz, 90Hz, 120Hz)."
+      >
+        <span class="hud-kpi-label">RAF FPS (HZ)</span>
+        <strong class="hud-kpi-value"><span id="hud-kpi-fps">60</span> FPS</strong>
+      </div>
+      <div class="hud-kpi" title="Actual decoded byte size of loaded bp-sec* JS chunks.">
+        <span class="hud-kpi-label">JS STREAMED</span>
+        <strong class="hud-kpi-value" id="hud-kpi-kb">0.0 / 0.0 KB</strong>
+      </div>
+      <div
+        class="hud-kpi"
+        title="Percentage of total bp-sec* JS chunk bytes held until scroll/idle (9 of 10 JS chunks deferred past Tier 1)."
+      >
+        <span class="hud-kpi-label">CHUNKS DEFERRED</span>
+        <strong class="hud-kpi-value" id="hud-kpi-deferred">94% (0.0/0.0KB)</strong>
+      </div>
+      <div class="hud-kpi" title="Sections currently in viewport with active scroll drivers.">
+        <span class="hud-kpi-label">ACTIVE SECTIONS</span>
+        <strong class="hud-kpi-value"><span id="hud-kpi-loops">0</span> / 5</strong>
+      </div>
+    </div>
+
+    <p class="hud-metric-note">
+      * RAF FPS follows monitor refresh cadence. CHUNKS DEFERRED compares deferred <code>bp-sec*</code> JS chunks against total 10-chunk JS payload (verifiable in DevTools Network).
+    </p>
+
+    <div id="hud-replay-banner" class="hud-replay-banner" hidden></div>
+
+    <div id="hud-pipeline-wrap" class="hud-pipeline-wrap">
+      <div class="hud-pipeline-head">
+        <span>SECTION</span>
+        <span>CHUNKS [C0·C1·C2]</span>
+        <span>JS + C0</span>
+        <span>STATE</span>
+      </div>
+      <div id="hud-pipeline-rows" class="hud-pipeline-rows"></div>
+    </div>
+
+    <div id="hud-static-note" class="hud-static-note" hidden>
+      Document view active — progressive scroll modules stream on the main showcase page (<a href="/">/</a>). X-Ray structural grid overlay remains available here.
+    </div>
+
+    <div class="hud-controls">
+      <button type="button" id="hud-btn-xray" class="hud-btn" aria-pressed="false">
+        <span class="hud-btn-key">X-RAY MONOCHROME MODE</span>
+        <span class="hud-btn-state" id="hud-state-xray">OFF</span>
+      </button>
+
+      <button type="button" id="hud-btn-replay" class="hud-btn">
+        <span class="hud-btn-key">DEMO: REPLAY ON SLOW 3G</span>
+        <span class="hud-btn-state" id="hud-state-replay">RUN</span>
+      </button>
+
+      <button type="button" id="hud-btn-savedata" class="hud-btn" aria-pressed="false">
+        <span class="hud-btn-key">SAVE-DATA MODE (SKIP C2)</span>
+        <span class="hud-btn-state" id="hud-state-savedata">OFF</span>
+      </button>
+    </div>
+  </section>
+</aside>
+
+<style>
+  .stream-hud {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 300;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .hud-pill:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  .hud-pill:hover .hud-pulse {
+    background: var(--color-accent-text);
+  }
+
+  .hud-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    flex-shrink: 0;
+    animation: hudBlink 1.5s steps(2, start) infinite;
+  }
+
+  @keyframes hudBlink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0.22;
+    }
+  }
+
+  .hud-drawer {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 4.1rem;
+    width: min(490px, calc(100vw - 2.5rem));
+    max-height: min(80vh, 660px);
+    overflow-y: auto;
+    padding: 1.1rem 1.15rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+  }
+
+  .hud-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 0.65rem;
+  }
+
+  .hud-eyebrow {
+    display: block;
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .hud-title-group h2 {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .hud-close {
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.22rem 0.5rem;
+    font-size: 0.625rem;
+    cursor: pointer;
+    color: var(--color-text-prose);
+  }
+
+  .hud-close:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  .hud-hr-summary {
+    font-family: var(--font-sans);
+    font-size: 0.77rem;
+    line-height: 1.5;
+    color: var(--color-text-prose);
+    margin-bottom: 0.7rem;
+  }
+
+  .hud-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .hud-kpi {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-subtle);
+    padding: 0.45rem 0.55rem;
+  }
+
+  .hud-kpi-label {
+    display: block;
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.12rem;
+  }
+
+  .hud-kpi-value {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .hud-metric-note {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .hud-replay-banner {
+    padding: 0.42rem 0.65rem;
+    margin-bottom: 0.7rem;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-radius: var(--radius-md);
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+
+  .hud-pipeline-wrap {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+  }
+
+  .hud-pipeline-head {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 0.85fr 0.75fr;
+    gap: 0.35rem;
+    padding: 0.4rem 0.6rem;
+    background: var(--color-surface-subtle);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.5625rem;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+  }
+
+  .hud-pipeline-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(.hud-row) {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 0.85fr 0.75fr;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0.42rem 0.6rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-size: 0.625rem;
+  }
+
+  :global(.hud-row:last-child) {
+    border-bottom: none;
+  }
+
+  :global(.hud-sec-name) {
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.hud-chunks) {
+    display: inline-flex;
+    gap: 0.2rem;
+  }
+
+  :global(.hud-cbox) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.08rem 0.24rem;
+    font-size: 0.5625rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface-subtle);
+  }
+
+  :global(.hud-cbox[data-status='CACHED']) {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  :global(.hud-cbox[data-status='FETCHING']) {
+    border-style: dashed;
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  :global(.hud-cbox[data-status='SKIPPED']) {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+
+  :global(.hud-payload) {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  :global(.hud-state) {
+    text-align: center;
+    padding: 0.1rem 0.25rem;
+    font-size: 0.5625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+  }
+
+  :global(.hud-state[data-lifecycle='PLAYING']) {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  .hud-static-note {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    padding: 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-prose);
+    margin-bottom: 0.8rem;
+  }
+
+  .hud-static-note a {
+    text-decoration: underline;
+    color: var(--color-text);
+  }
+
+  .hud-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .hud-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .hud-btn:hover,
+  .hud-btn[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+  }
+
+  .hud-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  @media (max-width: 639px) {
+    .stream-hud {
+      right: 0.75rem;
+      bottom: 0.75rem;
+    }
+
+    .hud-drawer {
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 3.6rem;
+      width: auto;
+      max-height: 68vh;
+      padding: 0.85rem;
+    }
+
+    .hud-pipeline-head,
+    :global(.hud-row) {
+      grid-template-columns: 1fr 0.9fr 0.85fr 0.7fr;
+      font-size: 0.5625rem;
+    }
+  }
+</style>
