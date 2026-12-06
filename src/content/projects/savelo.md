@@ -2,7 +2,7 @@
 title: 'Savelo — Budget-First Travel Planner'
 eyebrow: Backend · 2026
 timelineDate: 'May–Nov 2026'
-summary: 'Refactored Laravel 13 travel API with 0.02° spatial-grid caching, Cache::lock stampede guards, queued route legs, and 65 Pest tests.'
+summary: 'Laravel 13 travel API with 4-query city discovery, 0.02° spatial-grid 30-day caching, Cache::lock() stampede guards, and 65 Pest tests.'
 role: Backend Engineer
 duration: May–November 2026
 status: Refactored Backend API (65 Pest Tests)
@@ -31,15 +31,15 @@ publishedAt: 2026-05-28
 
 ## Problem
 
-Budget-conscious travelers spend hours gathering places and assembling itineraries under a fixed spend cap. On the backend, uncoordinated external Google Places calls burn quota under concurrent requests, monolithic service classes resist testing, and unconstrained LLM outputs risk invalid price tiers or unverified check-ins.
+Querying Google Places per request burns quota, skews city discovery toward one category, and causes cache stampedes under concurrent traffic. Downstream, missing `priceLevel` fields and unconstrained LLM outputs risk erratic price tiers that break budget-capped itineraries.
 
 ## Technical Decisions
 
-- **Modular Service Decomposition & Stampede Protection:** Refactored monolithic `PlaceCacheService` and `ItineraryService` into focused collaborators (`GridManager`, `PlaceBatchProcessor`, `PriceTierResolver`, `PromptBuilder`, `BudgetCalculator`, `CheckinManager`). Partitioned cities into `0.02°` spatial-grid cells with 30-day MySQL caching and wrapped fetches in `Cache::lock()` with stale-cache fallback on `LockTimeoutException`.
-- **Confidence-Gated Classification & Budget Variants:** `GeminiBatchParser` rejects price/UMKM predictions below a 70% confidence threshold, falling back to deterministic category-based price tiers (`categoryFallbackTier()`). `PromptBuilder` constructs three budget-bounded variants (`hemat` ≤75%, `seimbang` 50–85%, `experience` 80–100%), paired with server-side `BudgetCalculator` snapshots.
-- **API Hardening, Queued Legs & Check-In Integrity:** Exposed 23 REST endpoints secured with Sanctum and tiered rate limiters, offloaded distance calculations to queued `FetchItineraryLegsJob`, and verified 100m Haversine check-ins inside `DB::transaction`.
+- **4-Query Discovery & `0.02°` Spatial Grid:** `PlaceCacheService` runs four `places:searchText` queries (attractions, restaurants, parks, hotels; 15 results each) with a 13-field `X-Goog-FieldMask`, deduplicating by `place_id`. `GridManager` quantizes coordinates into `0.02°` `areas` cells without marking detail freshness on city seed (`ensureCityArea()`); stale detail requests run one 3 km `places:searchNearby` fetch per cell, stamp `areas.cached_at`, and serve repeat nearby lookups via SQL Haversine (`getNearbyFromDb()`).
+- **30-Day Cache & Stampede Protection:** City reads require a 30-day `city_data_synced_{slug}` flag plus `>= 20` MySQL rows. Misses acquire a 60s `Cache::lock("city_fetch_{$slug}")` with double-checked locking inside `block()` and stale-cache fallback on `LockTimeoutException`, paired with 30-day `Area::isFresh()` checks.
+- **Confidence-Gated Enrichment & Queued Pipeline:** `PlaceBatchProcessor` batches UMKM and missing-`priceLevel` Gemini calls; `GeminiBatchParser` drops `< 70%` confidence scores, falling back to `classifyUmkmByRules()` and `PriceTierResolver::categoryFallbackTier()`. `PromptBuilder` feeds balanced cached tiers into three budget variants (`hemat` ≤75%, `seimbang` 50–85%, `experience` 80–100%), persisted with `BudgetCalculator` and queued `FetchItineraryLegsJob`.
 
 ## Outcome & Trade-offs
 
-- **Verified Refactor:** Covered core caching, itinerary, and check-in flows with 65 Pest tests using `Http::preventStrayRequests()` and SQLite math polyfills so no live external calls leak into CI.
-- **Trade-offs & Compliance Note:** Caching Google Places details in MySQL for 30 days conserved API quota during development, but production deployment must restrict persisted records to `place_id` and coordinates to comply with Google Places retention policies.
+- **Verified Delivery:** Modular `PlaceCache` and `Itinerary` services are covered by 65 Pest tests using `Http::preventStrayRequests()` and SQLite math polyfills (`acos`, `cos`, `sin`, `radians`) with zero live API calls.
+- **Trade-offs & Compliance:** 30-day MySQL caching saved quota in development, but production must retain only `place_id` and coordinates per Google Places policy; `0.02°` cells trade boundary granularity and 30-day staleness for predictable spend.

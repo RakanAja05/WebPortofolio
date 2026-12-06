@@ -50,16 +50,16 @@ const displayTags = stack.length > 0 ? stack : highlights;
 
 const architecturalFacts: Record<string, string[]> = {
   'e-ujian-unib': [
-    'DB::transaction + User::lockForUpdate() with a PostgreSQL partial unique index prevents duplicate active exam attempts.',
-    'Sequenced vanilla JS autosave, wall-clock timer, and dual-mode essay grading — verified by 74 PHPUnit feature tests.',
+    'Draws randomized question subsets per attempt and unlocks freshly shuffled KKM remedials, guarded by DB::transaction + lockForUpdate().',
+    'Streams 800 ms debounced essay drafts into an XSS-safe 3s live monitor for real-time hints — verified by 74 PHPUnit feature tests.',
   ],
   'iku-rag': [
     'Orchestrated 2-call Next.js /api/chat ↔ FastAPI /v1/answer flow with X-Internal-Token auth, 85s timeout (HTTP 504), and Prisma pg.Pool hardening.',
     'Isolated spreadsheet fetches in Next.js (IPv4-first + 5m TTL cache) and replaced LLM intent calls with 48-case regex routing on Starlette threadpool.',
   ],
   savelo: [
-    'Decomposed god services into modular collaborators with 0.02° spatial-grid caching (30d TTL), Cache::lock() stampede guards, and queued FetchItineraryLegsJob.',
-    '23 Sanctum REST endpoints with tiered rate limiters, 100m Haversine DB::transaction check-ins, <70% Gemini confidence fallbacks, and 65 Pest tests.',
+    '4-query city discovery into 0.02° spatial-grid cells with FieldMask, place_id deduplication, and 30-day Cache::lock() guards.',
+    'Stale-cache LockTimeoutException fallback, <70% Gemini confidence gates, deterministic category tiers, queued legs, and 65 Pest tests.',
   ],
   pad: [
     'Sole-backend Laravel 12 API with 77 routes across 12 domains, Controller → Service → Model + ResponseDTO, CheckRoleMiddleware RBAC, and openapi.yaml.',
