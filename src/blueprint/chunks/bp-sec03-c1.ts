@@ -7,6 +7,36 @@ export const CHUNK_URL = import.meta.url;
 const CONTACT_ENDPOINT =
   (import.meta.env.PUBLIC_CONTACT_ENDPOINT as string | undefined)?.trim() || '';
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to execCommand below
+    }
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
 export function mount(ctx: ChunkMountContext): ChunkInstance {
   const { sectionEl } = ctx;
   const form = sectionEl.querySelector<HTMLFormElement>('[data-contact-form]');
@@ -25,40 +55,46 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
   let msgTimer: ReturnType<typeof setTimeout> | null = null;
   let submitting = false;
 
+  const setStatus = (state: '' | 'pending' | 'success' | 'error', text: string) => {
+    if (!statusEl) return;
+    if (state) {
+      statusEl.dataset.state = state;
+    } else {
+      delete statusEl.dataset.state;
+    }
+    statusEl.textContent = text;
+  };
+
   const onCopyEmail = async () => {
     if (!copyEmailBtn) return;
-    try {
-      await navigator.clipboard.writeText(SITE.email);
-      copyEmailBtn.textContent = 'Copied ✓';
-    } catch {
-      copyEmailBtn.textContent = SITE.email;
-    }
+    const copied = await copyTextToClipboard(SITE.email);
+    copyEmailBtn.textContent = copied ? 'Copied!' : SITE.email;
     if (emailTimer !== null) clearTimeout(emailTimer);
     emailTimer = setTimeout(() => {
       copyEmailBtn.textContent = originalEmailLabel;
-    }, 1800);
+    }, 2000);
   };
 
   const onCopyMessage = async () => {
     if (!copyMsgBtn) return;
     const name = nameInput?.value.trim() || '';
-    const subject = subjectInput?.value.trim() || `Internship Inquiry (${SITE.internshipWindow})`;
+    const subject = subjectInput?.value.trim() || `Backend Internship (${SITE.internshipWindow})`;
     const body = bodyInput?.value.trim() || '';
 
-    const payload = body
-      ? `To: ${SITE.email}\nSubject: ${subject}\nFrom: ${name || 'Sender'}\n\n${body}`
-      : SITE.email;
+    const payload = [
+      `To: ${SITE.email}`,
+      `Subject: ${subject}`,
+      `From: ${name || '(Not specified)'}`,
+      '',
+      body || '(No message body yet)',
+    ].join('\n');
 
-    try {
-      await navigator.clipboard.writeText(payload);
-      copyMsgBtn.textContent = 'Copied ✓';
-      if (statusEl) {
-        statusEl.textContent = body
-          ? 'Message copied to clipboard.'
-          : 'Email address copied to clipboard.';
-      }
-    } catch {
-      if (statusEl) statusEl.textContent = `Send directly to ${SITE.email}`;
+    const copied = await copyTextToClipboard(payload);
+    if (copied) {
+      copyMsgBtn.textContent = 'Copied!';
+      setStatus('success', 'Message copied to clipboard.');
+    } else {
+      setStatus('error', `Could not copy automatically. Send directly to ${SITE.email}.`);
     }
 
     if (msgTimer !== null) clearTimeout(msgTimer);
@@ -79,28 +115,42 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
         if (msgTimer !== null) clearTimeout(msgTimer);
         copyEmailBtn?.removeEventListener('click', onCopyEmail);
         copyMsgBtn?.removeEventListener('click', onCopyMessage);
+        setStatus('', '');
       },
     };
   }
 
-  const fields = [nameInput, subjectInput, bodyInput];
+  // Use custom validation messages & status feedback when JS chunk is mounted
+  form.noValidate = true;
+
+  const fieldDefs: Array<{
+    field: HTMLInputElement | HTMLTextAreaElement;
+    label: string;
+  }> = [
+    { field: nameInput, label: 'Name' },
+    { field: subjectInput, label: 'Subject' },
+    { field: bodyInput, label: 'Message' },
+  ];
 
   const onSubmit = async (e: Event) => {
     e.preventDefault();
     if (submitting) return;
 
-    let valid = true;
+    const missingLabels: string[] = [];
+    let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
 
-    fields.forEach((field) => {
+    for (const { field, label } of fieldDefs) {
       const ok = field.value.trim().length > 0;
       field.setAttribute('aria-invalid', ok ? 'false' : 'true');
-      if (!ok) valid = false;
-    });
-
-    if (!valid) {
-      if (statusEl) {
-        statusEl.textContent = 'Please complete Name, Subject, and Message.';
+      if (!ok) {
+        missingLabels.push(label);
+        if (!firstInvalid) firstInvalid = field;
       }
+    }
+
+    if (missingLabels.length > 0) {
+      setStatus('error', `Please fill in: ${missingLabels.join(', ')}.`);
+      firstInvalid?.focus();
       return;
     }
 
@@ -114,9 +164,7 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
       }
-      if (statusEl) {
-        statusEl.textContent = 'Sending message...';
-      }
+      setStatus('pending', 'Sending message...');
 
       try {
         const res = await fetch(CONTACT_ENDPOINT, {
@@ -125,22 +173,37 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify({ name, subject, message: body }),
+          body: JSON.stringify({ name, subject, message: body, _subject: subject }),
         });
 
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          let errDetail = `HTTP ${res.status}`;
+          try {
+            const data = (await res.json()) as {
+              error?: string;
+              errors?: Array<{ message?: string }>;
+            };
+            const msg =
+              data.error ||
+              data.errors
+                ?.map((item) => item.message)
+                .filter(Boolean)
+                .join(', ');
+            if (msg) errDetail = msg;
+          } catch {
+            // Ignore non-JSON error responses
+          }
+          throw new Error(errDetail);
         }
 
         form.reset();
-        fields.forEach((f) => f.removeAttribute('aria-invalid'));
-        if (statusEl) {
-          statusEl.textContent = 'Message sent successfully. Thank you for reaching out!';
-        }
+        fieldDefs.forEach(({ field }) => field.removeAttribute('aria-invalid'));
+        setStatus('success', 'Message sent successfully. Thank you for reaching out!');
       } catch {
-        if (statusEl) {
-          statusEl.textContent = `Could not send automatically. Use "Copy Message" or email ${SITE.email} directly.`;
-        }
+        setStatus(
+          'error',
+          `Could not send automatically. Use "Copy Message" or email ${SITE.email} directly.`
+        );
       } finally {
         submitting = false;
         if (submitBtn) {
@@ -151,12 +214,10 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
       return;
     }
 
-    const fullBody = `${body}\n\n— ${name}`;
+    const fullBody = `From: ${name}\n\n${body}`;
     const mailtoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
 
-    if (statusEl) {
-      statusEl.textContent = `Opening email client for "${subject}"...`;
-    }
+    setStatus('success', `Opening email client for "${subject}"...`);
     window.location.href = mailtoHref;
   };
 
@@ -168,7 +229,7 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
   };
 
   form.addEventListener('submit', onSubmit);
-  fields.forEach((f) => f.addEventListener('input', clearInvalid));
+  fieldDefs.forEach(({ field }) => field.addEventListener('input', clearInvalid));
 
   return {
     play: () => {},
@@ -184,12 +245,13 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
         submitBtn.disabled = false;
         submitBtn.textContent = originalSubmitLabel;
       }
+      form.noValidate = false;
       form.removeEventListener('submit', onSubmit);
-      fields.forEach((f) => {
-        f.removeEventListener('input', clearInvalid);
-        f.removeAttribute('aria-invalid');
+      fieldDefs.forEach(({ field }) => {
+        field.removeEventListener('input', clearInvalid);
+        field.removeAttribute('aria-invalid');
       });
-      if (statusEl) statusEl.textContent = '';
+      setStatus('', '');
     },
   };
 }

@@ -54,10 +54,11 @@ export function mount(ctx: ChunkMountContext): ChunkInstance {
       playground.clientWidth - pad - (card.offsetLeft + card.offsetWidth)
     );
     const minDy = pad - card.offsetTop;
-    const maxDy = Math.max(
-      minDy,
-      playground.clientHeight - pad - (card.offsetTop + card.offsetHeight)
-    );
+    const bottomBound =
+      !layerEl.hidden && layerEl.offsetTop > pad
+        ? layerEl.offsetTop - pad
+        : playground.clientHeight - pad;
+    const maxDy = Math.max(minDy, bottomBound - (card.offsetTop + card.offsetHeight));
 
     const dx = Math.min(maxDx, Math.max(minDx, rawDx));
     const dy = Math.min(maxDy, Math.max(minDy, rawDy));

@@ -1,5 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import process from 'node:process';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PersonSchema from '../components/PersonSchema.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -14,7 +16,7 @@ const description = `Software Engineering student at Universitas Gadjah Mada foc
 
 const projects = await getVisibleProjects();
 const isDev = import.meta.env.DEV;
-const hasResumePdf = existsSync(new URL('../../public/resume.pdf', import.meta.url));
+const hasResumePdf = existsSync(join(process.cwd(), 'public', 'resume.pdf'));
 const hasContactEndpoint = Boolean(
   (import.meta.env.PUBLIC_CONTACT_ENDPOINT as string | undefined)?.trim()
 );
@@ -140,10 +142,10 @@ const hasContactEndpoint = Boolean(
           })}
         </div>
 
+        <div data-bp-c1 hidden aria-hidden="true"></div>
         <span class="playground-hint" aria-hidden="true">
           Select a card to inspect project links · drag enabled on desktop
         </span>
-        <div data-bp-c1 hidden aria-hidden="true"></div>
         <div data-bp-c2 hidden aria-hidden="true"></div>
         <span class="bp-xray-tag" data-bp-xray-tag>
           SEC01 :: C0:READY • C1:IDLE • C2:IDLE
@@ -778,7 +780,7 @@ const hasContactEndpoint = Boolean(
   .skills-playground {
     position: relative;
     min-height: 460px;
-    padding: 1.85rem 1.85rem 5.4rem;
+    padding: 1.85rem 1.85rem 1.5rem;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 16px;
@@ -882,51 +884,46 @@ const hasContactEndpoint = Boolean(
   }
 
   .playground-hint {
-    position: absolute;
-    bottom: 0.7rem;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100% - 2rem);
+    display: block;
+    margin: 0.75rem auto 0;
+    max-width: 100%;
     font-family: var(--font-sans);
     font-size: 0.75rem;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--color-text-muted);
     pointer-events: none;
     text-align: center;
-    white-space: nowrap;
   }
 
   @media (max-width: 639px) {
     .skills-playground {
-      padding: 1.35rem 1.15rem 6.5rem;
-    }
-
-    .playground-hint {
-      white-space: normal;
-      width: calc(100% - 1.5rem);
+      padding: 1.35rem 1.15rem 1.25rem;
     }
   }
 
   :global(.skills-inspector-bar) {
-    position: absolute;
-    bottom: 2.2rem;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
     z-index: 30;
+    margin: 1.5rem auto 0;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.45rem;
-    max-width: calc(100% - 2rem);
-    padding: 0.48rem 0.85rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.55rem 0.9rem;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     border: 1px solid var(--color-border);
     border-radius: 10px;
-    box-shadow: var(--shadow-float);
+    box-shadow: var(--shadow-xs);
     font-family: var(--font-sans);
     font-size: 0.78rem;
+  }
+
+  :global(.skills-inspector-bar[hidden]) {
+    display: none;
   }
 
   :global(.skills-inspector-label) {
@@ -1460,9 +1457,34 @@ const hasContactEndpoint = Boolean(
     border-radius: 10px;
     font-size: 0.94rem;
     color: #f8fafc;
+    color-scheme: dark;
     transition:
       border-color var(--transition-fast),
       box-shadow var(--transition-fast);
+  }
+
+  .form-field input:-webkit-autofill,
+  .form-field input:-webkit-autofill:hover,
+  .form-field input:-webkit-autofill:focus,
+  .form-field textarea:-webkit-autofill,
+  .form-field textarea:-webkit-autofill:hover,
+  .form-field textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    caret-color: #f8fafc;
+    -webkit-box-shadow: 0 0 0 1000px #0f172a inset;
+    box-shadow: 0 0 0 1000px #0f172a inset;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  .form-field input:-webkit-autofill:focus,
+  .form-field textarea:-webkit-autofill:focus {
+    border-color: #60a5fa;
+    -webkit-box-shadow:
+      0 0 0 1000px #0f172a inset,
+      0 0 0 3px rgba(59, 130, 246, 0.22);
+    box-shadow:
+      0 0 0 1000px #0f172a inset,
+      0 0 0 3px rgba(59, 130, 246, 0.22);
   }
 
   .form-field input::placeholder,
@@ -1490,6 +1512,12 @@ const hasContactEndpoint = Boolean(
     padding-top: 0.35rem;
   }
 
+  .form-actions .nb-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+
   .contact-copy-btn {
     background: transparent;
     border-color: rgba(148, 163, 184, 0.34);
@@ -1507,5 +1535,13 @@ const hasContactEndpoint = Boolean(
     font-family: var(--font-sans);
     font-size: 0.84rem;
     color: #93c5fd;
+  }
+
+  .form-status[data-state='success'] {
+    color: #86efac;
+  }
+
+  .form-status[data-state='error'] {
+    color: #fca5a5;
   }
 </style>

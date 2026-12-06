@@ -5,10 +5,10 @@ export const SITE = {
   monogram: 'MRH',
   location: 'Yogyakarta, Indonesia',
   city: 'Yogyakarta',
-  email: 'rakanhibrizi00@gmail.com',
+  email: 'muhammad.rakan.hibrizi@gmail.com',
   githubUrl: 'https://github.com/RakanAja05',
   githubDisplay: 'github.com/RakanAja05',
-  linkedinUrl: 'https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316',
+  linkedinUrl: 'https://www.linkedin.com/in/muhammad-rakan-hibrizi/',
   internshipWindow: 'Jan–Jun 2027 (up to 6 months)',
   internshipShort: 'Open to Jan–Jun 2027 Internships',
 } as const;

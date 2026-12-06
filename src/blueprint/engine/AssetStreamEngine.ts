@@ -578,7 +578,9 @@ export class AssetStreamEngine {
       return;
     }
 
-    const stageEl = sectionEl.querySelector<HTMLElement>('[data-bp-stage]');
+    const stageEl = sectionEl.matches('[data-bp-stage]')
+      ? sectionEl
+      : sectionEl.querySelector<HTMLElement>('[data-bp-stage]');
     const layerEl = sectionEl.querySelector<HTMLElement>(`[data-bp-${slot}]`);
     if (!stageEl || !layerEl) {
       return;
