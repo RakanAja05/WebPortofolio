@@ -1,8 +1,10 @@
 ---
-title: "Savelo — Budget-First Travel Planner"
-summary: "Hackathon backend collecting 300+ points of interest via a 0.02° spatial grid with deterministic confidence-score fallbacks for Gemini AI budget tiers."
+title: 'Savelo — Budget-First Travel Planner'
+eyebrow: Backend · May 2026
+timelineDate: 'May 2026'
+summary: '0.02° spatial-grid backend collecting 300+ places with deterministic confidence-score fallbacks for Gemini AI budgets.'
 role: Backend Developer
-duration: May – Jun 2026
+duration: May 2026 (~1 month)
 status: Completed (Hackathon Prototype)
 statusGroup: prototype
 stack:
@@ -21,7 +23,7 @@ repos:
     url: https://github.com/RakanAja05/savelo
 links:
   repo: https://github.com/RakanAja05/savelo
-order: 3
+order: 4
 draft: false
 publishedAt: 2026-05-28
 ---

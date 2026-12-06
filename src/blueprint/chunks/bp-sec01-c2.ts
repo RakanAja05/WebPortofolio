@@ -3,68 +3,58 @@ import type { ChunkInstance, ChunkMountContext } from '../engine/types';
 export const CHUNK_ID = 'sec01:c2' as const;
 export const CHUNK_URL = import.meta.url;
 
+/**
+ * Non-essential C2 enhancement for Skills Playground:
+ * Adds desktop hover preview elevation and sibling dimming when inspecting a skill.
+ * Core drag, project tracing, keyboard selection, and reset live in C1 so Save-Data stays 100% functional.
+ */
 export function mount(ctx: ChunkMountContext): ChunkInstance {
-  const { sectionEl, stageEl, choreo } = ctx;
+  const { sectionEl, reducedMotion } = ctx;
+  const cards = Array.from(sectionEl.querySelectorAll<HTMLElement>('.skill-card'));
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  const metaEl = stageEl.querySelector<HTMLElement>('[data-work-meta]');
-  const originalMeta = metaEl?.textContent ?? '4 backend case studies';
+  if (!isFinePointer || reducedMotion || cards.length === 0) {
+    return { play: () => {}, pause: () => {}, destroy: () => {} };
+  }
 
-  const filterBar = stageEl.querySelector<HTMLElement>('[data-filter-bar]');
-  const filterBtns = Array.from(stageEl.querySelectorAll<HTMLElement>('[data-filter-value]'));
-  const cards = Array.from(sectionEl.querySelectorAll<HTMLElement>('.project-card[data-project-slug]'));
   const cleanups: Array<() => void> = [];
 
-  const applyFilter = (val: string, activeBtn?: HTMLElement) => {
-    filterBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.filterValue === val ? 'true' : 'false');
-    });
-    if (filterBar && activeBtn) {
-      choreo.syncSlidingPill(filterBar, activeBtn);
-    }
-
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const status = card.dataset.projectStatus || 'completed-api';
-      const show = val === 'all' || status === val;
-      card.hidden = !show;
-      if (show) visibleCount++;
-    });
-
-    choreo.crossFadeText(
-      metaEl,
-      val === 'all' ? originalMeta : `${visibleCount} matching case ${visibleCount === 1 ? 'study' : 'studies'}`
-    );
+  const clearHoverState = () => {
+    cards.forEach((c) => c.removeAttribute('data-skill-dimmed'));
   };
 
-  if (filterBar && filterBtns.length > 0) {
-    const initialActive =
-      filterBtns.find((b) => b.getAttribute('aria-pressed') === 'true') ?? filterBtns[0];
-    requestAnimationFrame(() => choreo.syncSlidingPill(filterBar, initialActive));
+  cards.forEach((card) => {
+    const onEnter = () => {
+      const targetProjects = new Set((card.dataset.usedIn || '').split(',').filter(Boolean));
+      if (targetProjects.size === 0) return;
 
-    filterBtns.forEach((btn) => {
-      const onClick = () => applyFilter(btn.dataset.filterValue || 'all', btn);
-      btn.addEventListener('click', onClick);
-      cleanups.push(() => btn.removeEventListener('click', onClick));
-    });
-
-    const onResize = () => {
-      const current = filterBtns.find((b) => b.getAttribute('aria-pressed') === 'true');
-      if (current) choreo.syncSlidingPill(filterBar, current);
+      cards.forEach((other) => {
+        if (other === card) {
+          other.removeAttribute('data-skill-dimmed');
+          return;
+        }
+        const otherProjects = (other.dataset.usedIn || '').split(',').filter(Boolean);
+        const sharesProject = otherProjects.some((slug) => targetProjects.has(slug));
+        other.toggleAttribute('data-skill-dimmed', !sharesProject);
+      });
     };
-    window.addEventListener('resize', onResize, { passive: true });
-    cleanups.push(() => window.removeEventListener('resize', onResize));
-  }
+
+    const onLeave = () => clearHoverState();
+
+    card.addEventListener('pointerenter', onEnter);
+    card.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      card.removeEventListener('pointerenter', onEnter);
+      card.removeEventListener('pointerleave', onLeave);
+    });
+  });
 
   return {
     play: () => {},
-    pause: () => {},
+    pause: () => clearHoverState(),
     destroy: () => {
       cleanups.forEach((fn) => fn());
-      cards.forEach((c) => {
-        c.hidden = false;
-      });
-      if (filterBar) filterBar.removeAttribute('data-slider-ready');
-      if (metaEl) metaEl.textContent = originalMeta;
+      clearHoverState();
     },
   };
 }

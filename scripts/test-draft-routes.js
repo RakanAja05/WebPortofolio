@@ -22,7 +22,7 @@ const draftSlugs = [];
 
 // Check projects
 if (existsSync(projectsDir)) {
-  const projectFiles = readdirSync(projectsDir).filter(f => f.endsWith('.md'));
+  const projectFiles = readdirSync(projectsDir).filter((f) => f.endsWith('.md'));
   for (const file of projectFiles) {
     const content = readFileSync(join(projectsDir, file), 'utf-8');
     const draftMatch = content.match(/^draft:\s*(true|false)/m);
@@ -35,7 +35,7 @@ if (existsSync(projectsDir)) {
 
 // Check notes
 if (existsSync(notesDir)) {
-  const noteFiles = readdirSync(notesDir).filter(f => f.endsWith('.md'));
+  const noteFiles = readdirSync(notesDir).filter((f) => f.endsWith('.md'));
   for (const file of noteFiles) {
     const content = readFileSync(join(notesDir, file), 'utf-8');
     const draftMatch = content.match(/^draft:\s*(true|false)/m);

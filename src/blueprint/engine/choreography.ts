@@ -29,11 +29,7 @@ function computeRunwayProgress(panelEl: HTMLElement): { progress: number; k: num
   const runwayEl = panelEl.closest<HTMLElement>('[data-timeline-runway]');
   const headerH = getHeaderHeight();
 
-  if (
-    runwayEl &&
-    window.innerWidth >= 768 &&
-    runwayEl.offsetHeight > panelEl.offsetHeight + 80
-  ) {
+  if (runwayEl && window.innerWidth >= 768 && runwayEl.offsetHeight > panelEl.offsetHeight + 80) {
     const stickyTop = headerH + 20;
     const runwayRect = runwayEl.getBoundingClientRect();
     const travel = Math.max(1, runwayEl.offsetHeight - panelEl.offsetHeight);

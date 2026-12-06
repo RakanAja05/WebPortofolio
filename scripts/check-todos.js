@@ -19,7 +19,7 @@ async function checkTodos() {
   for (const file of files) {
     const fullPath = join(projectRoot, file);
     const content = readFileSync(fullPath, 'utf-8');
-    
+
     // Check if file is draft
     if (content.includes('draft: true')) {
       continue;

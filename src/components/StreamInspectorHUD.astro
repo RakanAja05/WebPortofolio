@@ -1,35 +1,23 @@
 <aside class="stream-hud" id="stream-inspector-hud" aria-label="Progressive Asset Stream Inspector">
-  <button
-    type="button"
-    id="hud-pill-trigger"
-    class="hud-pill"
-    aria-expanded="false"
-    aria-controls="hud-drawer"
-  >
-    <span class="hud-pulse" aria-hidden="true"></span>
-    <span class="hud-pill-text">
-      SYS.STREAM • <span id="hud-pill-fps">60</span> RAF FPS • [INSPECT]
-    </span>
-  </button>
-
-  <section
-    id="hud-drawer"
-    class="hud-drawer"
-    hidden
-    aria-label="Stream Telemetry Details"
-  >
+  <section id="hud-drawer" class="hud-drawer" hidden aria-label="Stream Telemetry Details">
     <header class="hud-header">
       <div class="hud-title-group">
         <span class="hud-eyebrow">TELEMETRY // NETWORK-VERIFIABLE</span>
         <h2>Asset Stream Inspector</h2>
       </div>
-      <button type="button" id="hud-close-btn" class="hud-close" aria-label="Close Stream Inspector">
+      <button
+        type="button"
+        id="hud-close-btn"
+        class="hud-close"
+        aria-label="Close Stream Inspector"
+      >
         [CLOSE ×]
       </button>
     </header>
 
     <p class="hud-hr-summary">
-      Choreography scripts stream in progressive Rollup chunks (C0 Static Shell → C1 Scroll Scrub → C2 Interactive FX) and pause off-screen listeners automatically.
+      Choreography scripts stream in progressive Rollup chunks (C0 Static Shell → C1 Scroll Scrub →
+      C2 Interactive FX) and pause off-screen listeners automatically.
     </p>
 
     <div class="hud-kpi-grid">
@@ -38,27 +26,37 @@
         title="Measured via requestAnimationFrame; matches your browser display refresh rate (e.g. 60Hz, 90Hz, 120Hz)."
       >
         <span class="hud-kpi-label">RAF FPS (HZ)</span>
-        <strong class="hud-kpi-value"><span id="hud-kpi-fps">60</span> FPS</strong>
+        <strong class="hud-kpi-value">
+          <span id="hud-kpi-fps">60</span> FPS
+        </strong>
       </div>
       <div class="hud-kpi" title="Actual decoded byte size of loaded bp-sec* JS chunks.">
         <span class="hud-kpi-label">JS STREAMED</span>
-        <strong class="hud-kpi-value" id="hud-kpi-kb">0.0 / 0.0 KB</strong>
+        <strong class="hud-kpi-value" id="hud-kpi-kb">
+          0.0 / 0.0 KB
+        </strong>
       </div>
       <div
         class="hud-kpi"
-        title="Percentage of total bp-sec* JS chunk bytes held until scroll/idle (9 of 10 JS chunks deferred past Tier 1)."
+        title="Percentage of total bp-sec* JS chunk bytes held until scroll/idle (7 of 8 JS chunks deferred past Tier 1)."
       >
         <span class="hud-kpi-label">CHUNKS DEFERRED</span>
-        <strong class="hud-kpi-value" id="hud-kpi-deferred">94% (0.0/0.0KB)</strong>
+        <strong class="hud-kpi-value" id="hud-kpi-deferred">
+          90% (0.0/0.0KB)
+        </strong>
       </div>
       <div class="hud-kpi" title="Sections currently in viewport with active scroll drivers.">
         <span class="hud-kpi-label">ACTIVE SECTIONS</span>
-        <strong class="hud-kpi-value"><span id="hud-kpi-loops">0</span> / 5</strong>
+        <strong class="hud-kpi-value">
+          <span id="hud-kpi-loops">0</span> / 4
+        </strong>
       </div>
     </div>
 
     <p class="hud-metric-note">
-      * RAF FPS follows monitor refresh cadence. CHUNKS DEFERRED compares deferred <code>bp-sec*</code> JS chunks against total 10-chunk JS payload (verifiable in DevTools Network).
+      * RAF FPS follows monitor refresh cadence. CHUNKS DEFERRED compares deferred{' '}
+      <code>bp-sec*</code> JS chunks against total 8-chunk JS payload (verifiable in DevTools
+      Network).
     </p>
 
     <div id="hud-replay-banner" class="hud-replay-banner" hidden></div>
@@ -74,23 +72,30 @@
     </div>
 
     <div id="hud-static-note" class="hud-static-note" hidden>
-      Document view active — progressive scroll modules stream on the main showcase page (<a href="/">/</a>). X-Ray structural grid overlay remains available here.
+      Document view active — progressive scroll modules stream on the main showcase page (
+      <a href="/">/</a>). X-Ray structural grid overlay remains available here.
     </div>
 
     <div class="hud-controls">
       <button type="button" id="hud-btn-xray" class="hud-btn" aria-pressed="false">
-        <span class="hud-btn-key">X-RAY MONOCHROME MODE</span>
-        <span class="hud-btn-state" id="hud-state-xray">OFF</span>
+        <span class="hud-btn-key">X-RAY STRUCTURAL MODE</span>
+        <span class="hud-btn-state" id="hud-state-xray">
+          OFF
+        </span>
       </button>
 
       <button type="button" id="hud-btn-replay" class="hud-btn">
         <span class="hud-btn-key">DEMO: REPLAY ON SLOW 3G</span>
-        <span class="hud-btn-state" id="hud-state-replay">RUN</span>
+        <span class="hud-btn-state" id="hud-state-replay">
+          RUN
+        </span>
       </button>
 
       <button type="button" id="hud-btn-savedata" class="hud-btn" aria-pressed="false">
         <span class="hud-btn-key">SAVE-DATA MODE (SKIP C2)</span>
-        <span class="hud-btn-state" id="hud-state-savedata">OFF</span>
+        <span class="hud-btn-state" id="hud-state-savedata">
+          OFF
+        </span>
       </button>
     </div>
   </section>
@@ -104,70 +109,23 @@
     z-index: 300;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-  }
-
-  .hud-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.85rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-float);
-    color: var(--color-text);
-    cursor: pointer;
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    transition:
-      background-color var(--transition-fast),
-      color var(--transition-fast),
-      border-color var(--transition-fast);
-  }
-
-  .hud-pill:hover {
-    background: var(--color-accent);
-    color: var(--color-accent-text);
-    border-color: var(--color-accent);
-  }
-
-  .hud-pill:hover .hud-pulse {
-    background: var(--color-accent-text);
-  }
-
-  .hud-pulse {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    flex-shrink: 0;
-    animation: hudBlink 1.5s steps(2, start) infinite;
-  }
-
-  @keyframes hudBlink {
-    0%,
-    49% {
-      opacity: 1;
-    }
-    50%,
-    100% {
-      opacity: 0.22;
-    }
+    pointer-events: none;
   }
 
   .hud-drawer {
     position: fixed;
     right: 1.25rem;
-    bottom: 4.1rem;
+    bottom: 1.25rem;
     width: min(490px, calc(100vw - 2.5rem));
-    max-height: min(80vh, 660px);
+    max-height: min(82vh, 660px);
     overflow-y: auto;
-    padding: 1.1rem 1.15rem;
+    padding: 1.15rem 1.2rem;
     background: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-float);
     color: var(--color-text);
+    pointer-events: auto;
   }
 
   .hud-header {
@@ -176,7 +134,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding-bottom: 0.65rem;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border-subtle);
     margin-bottom: 0.65rem;
   }
 
@@ -231,7 +189,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface-subtle);
-    padding: 0.45rem 0.55rem;
+    padding: 0.45rem 0.6rem;
   }
 
   .hud-kpi-label {
@@ -270,7 +228,7 @@
   .hud-pipeline-wrap {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: var(--color-surface);
+    background: #ffffff;
     overflow: hidden;
     margin-bottom: 0.8rem;
   }
@@ -279,7 +237,7 @@
     display: grid;
     grid-template-columns: 1.25fr 1fr 0.85fr 0.75fr;
     gap: 0.35rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0.42rem 0.6rem;
     background: var(--color-surface-subtle);
     border-bottom: 1px solid var(--color-border);
     font-size: 0.5625rem;
@@ -392,25 +350,35 @@
     justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.5rem 0.65rem;
-    background: var(--color-surface-subtle);
+    padding: 0.52rem 0.72rem;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
     cursor: pointer;
     font-size: 0.625rem;
+    font-weight: 600;
     letter-spacing: 0.04em;
+    box-shadow: var(--shadow-xs);
     transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast),
+      border-color var(--transition-fast),
       background-color var(--transition-fast),
-      color var(--transition-fast),
-      border-color var(--transition-fast);
+      color var(--transition-fast);
   }
 
-  .hud-btn:hover,
+  .hud-btn:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-subtle);
+    transform: translateY(-1px);
+  }
+
   .hud-btn[aria-pressed='true'] {
     background: var(--color-accent);
-    color: var(--color-accent-text);
     border-color: var(--color-accent);
+    color: #ffffff;
+    box-shadow: var(--shadow-btn-hover);
   }
 
   .hud-btn:disabled {
@@ -427,9 +395,9 @@
     .hud-drawer {
       left: 0.75rem;
       right: 0.75rem;
-      bottom: 3.6rem;
+      bottom: 0.75rem;
       width: auto;
-      max-height: 68vh;
+      max-height: 76vh;
       padding: 0.85rem;
     }
 

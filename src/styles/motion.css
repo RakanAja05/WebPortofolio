@@ -1,319 +1,69 @@
-/* Motion animations - GPU-composited editorial technical reveals */
+/* Motion & Progressive Timeline Choreography (Zero-Blank C0 Safe) */
 
-:root {
-  --replay-travel: 16px;
-  --replay-duration: 480ms;
-  --enter-y: var(--replay-travel);
-}
-
-html[data-scroll-dir='up'] {
-  --enter-y: calc(var(--replay-travel) * -1);
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.js .hero .hero-identity .portrait,
-.js .hero .label,
-.js .hero .status-pill {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 0ms;
-}
-
-.js .hero h1 {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 90ms;
-}
-
-.js .hero .hero-text {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 140ms;
-}
-
-.js .hero .tags {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 190ms;
-}
-
-.js .hero .cta-group {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 240ms;
-}
-
-.js .hero .hero-meta {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 280ms;
-}
-
-.js .hero .location {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 320ms;
-}
-
-.js .hero .profile-card {
-  animation: fadeInUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 360ms;
-}
-
-.js .hero .hero-identity .portrait,
-.js .hero .label,
-.js .hero .status-pill,
-.js .hero h1,
-.js .hero .hero-text,
-.js .hero .tags,
-.js .hero .cta-group,
-.js .hero .hero-meta,
-.js .hero .location,
-.js .hero .profile-card {
+/* C1 Timeline Reveal: only applied to below-the-fold items via C1 chunk, never locks C0 at 0 */
+.js [data-timeline-item].is-timeline-pending {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(16px);
 }
 
-.js .hero.is-reset .hero-identity .portrait,
-.js .hero.is-reset .label,
-.js .hero.is-reset .status-pill,
-.js .hero.is-reset h1,
-.js .hero.is-reset .hero-text,
-.js .hero.is-reset .tags,
-.js .hero.is-reset .cta-group,
-.js .hero.is-reset .hero-meta,
-.js .hero.is-reset .location,
-.js .hero.is-reset .profile-card {
-  animation: none;
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-/* Scroll reveal for individual elements */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(var(--enter-y));
-  transition: none;
-}
-
-.js .reveal.revealed {
+.js [data-timeline-item].is-timeline-visible {
   opacity: 1;
   transform: translateY(0);
   transition:
-    opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1),
-    transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 60ms);
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Status pill with monochrome beacon */
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.65rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--color-text);
-  margin-top: var(--space-xs);
-}
-
-.status-dot {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
-.status-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--color-accent);
-  animation: bpPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes bpPing {
-  0% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  75%,
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-/* Project card editorial hover */
-@media (hover: hover) and (pointer: fine) {
-  .project-card {
-    transition:
-      translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .project-card:hover {
-    translate: 0 -2px;
-    border-color: var(--color-border-strong);
-  }
-
-  .arrow,
-  .card-tail-cue {
-    display: inline-block;
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .project-card:hover .arrow,
-  .project-card:hover .card-tail-cue {
-    transform: translateX(3px);
-  }
-}
-
-/* Nav link animated underline */
-.nav-links a {
-  position: relative;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 0;
-  height: 1.5px;
-  background: var(--color-accent);
-  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-links a:hover::after,
-.nav-links a:focus-visible::after,
-.nav-links a.active::after {
-  width: 100%;
-}
-
-/* Tag hover */
-.tag {
+/* Timeline Active Node Pulse (C2 Telemetry) */
+[data-timeline-item] .timeline-dot {
   transition:
-    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.tag:hover {
+[data-timeline-item][data-node-active='true'] .timeline-dot {
+  transform: scale(1.3);
   background: var(--color-accent);
-  color: var(--color-accent-text);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.18);
+}
+
+[data-timeline-item][data-node-active='true'] .timeline-date {
+  background: var(--color-accent);
+  color: #ffffff;
   border-color: var(--color-accent);
 }
 
-/* Header scroll state */
-header.scrolled {
-  background: rgba(255, 255, 255, 0.96);
-  border-bottom-color: var(--color-border-strong);
+[data-card-targeted='true'] {
+  border-color: var(--color-accent) !important;
+  box-shadow:
+    0 0 0 2px rgba(29, 78, 216, 0.18),
+    var(--shadow-card-hover) !important;
+  transform: translateY(-4px) !important;
 }
 
-/* Section hairline animation */
-.section-line {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 120ms;
-}
-
-.section-header.revealed .section-line {
-  transform: scaleX(1);
-}
-
-/* Reading progress bar */
+/* Reading progress bar for /work/[slug] */
 .reading-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 2px;
+  height: 3px;
   background: var(--color-accent);
   width: 0%;
-  z-index: 1000;
+  z-index: 250;
   transition: width 100ms ease-out;
 }
 
 .toc a.active {
   color: var(--color-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .js .hero .hero-identity .portrait,
-  .js .hero .label,
-  .js .hero h1,
-  .js .hero .hero-text,
-  .js .hero .tags,
-  .js .hero .cta-group,
-  .js .hero .hero-meta,
-  .js .hero .status-pill,
-  .js .hero .location,
-  .js .hero .profile-card {
+  .js [data-timeline-item].is-timeline-pending {
     opacity: 1 !important;
     transform: none !important;
-    animation: none !important;
-  }
-
-  .js .hero.is-reset .hero-identity .portrait,
-  .js .hero.is-reset .label,
-  .js .hero.is-reset h1,
-  .js .hero.is-reset .hero-text,
-  .js .hero.is-reset .tags,
-  .js .hero.is-reset .cta-group,
-  .js .hero.is-reset .hero-meta,
-  .js .hero.is-reset .status-pill,
-  .js .hero.is-reset .location,
-  .js .hero.is-reset .profile-card {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .js .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .status-dot::after {
-    animation: none !important;
-  }
-
-  .js .profile-card .line {
-    opacity: 1 !important;
-    animation: none !important;
-  }
-
-  .js .hero.is-reset .profile-card .line {
-    opacity: 1 !important;
-  }
-
-  .profile-card .caret {
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  .js .highlight::after,
-  .js .hero.is-reset .highlight::after {
-    animation: none !important;
-    transform: scaleX(1) !important;
   }
 }

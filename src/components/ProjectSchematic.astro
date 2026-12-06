@@ -1,0 +1,767 @@
+---
+interface Props {
+  slug: string;
+  layout?: 'panel' | 'wide';
+}
+
+const { slug, layout = 'panel' } = Astro.props;
+---
+
+<div class={`pv-root pv-root--${slug} pv-root--${layout}`}>
+  {slug === 'e-ujian-unib' && (
+    <div class="pv-diagram-card">
+      <div class="pv-pad-head">
+        <p class="pv-kicker">Exam Integrity &amp; Grading Pipeline</p>
+        <span class="pv-contract-chip">74 tests · Live</span>
+      </div>
+      <svg
+        viewBox="0 0 360 184"
+        class="pv-svg"
+        role="img"
+        aria-label="E-Ujian UNIB exam integrity and grading pipeline"
+      >
+        <defs>
+          <marker
+            id="arr-eujian"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#1d4ed8" />
+          </marker>
+        </defs>
+
+        <rect x="8" y="12" width="104" height="100" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="60" y="27" text-anchor="middle" class="pv-eu-tag">
+          CLIENT
+        </text>
+        <text x="60" y="43" text-anchor="middle" class="pv-eu-title">
+          Blade + Vanilla JS
+        </text>
+        <text x="60" y="62" text-anchor="middle" class="pv-eu-mono">
+          wall-clock
+        </text>
+        <text x="60" y="77" text-anchor="middle" class="pv-eu-mono">
+          saveSeq autosave
+        </text>
+        <text x="60" y="92" text-anchor="middle" class="pv-eu-mono">
+          800ms debounce
+        </text>
+
+        <rect
+          x="128"
+          y="12"
+          width="104"
+          height="100"
+          rx="9"
+          fill="#eff6ff"
+          stroke="#93c5fd"
+          stroke-width="1.3"
+        />
+        <text x="180" y="27" text-anchor="middle" class="pv-eu-tag pv-eu-tag--accent">
+          APP · FRANKENPHP
+        </text>
+        <text x="180" y="43" text-anchor="middle" class="pv-eu-title">
+          Laravel 12
+        </text>
+        <text x="180" y="62" text-anchor="middle" class="pv-eu-mono">
+          lockForUpdate()
+        </text>
+        <text x="180" y="77" text-anchor="middle" class="pv-eu-mono">
+          60s grace
+        </text>
+        <text x="180" y="92" text-anchor="middle" class="pv-eu-mono">
+          OAuth + OTP
+        </text>
+
+        <rect x="248" y="12" width="104" height="100" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="300" y="27" text-anchor="middle" class="pv-eu-tag">
+          DATA · POOLER
+        </text>
+        <text x="300" y="43" text-anchor="middle" class="pv-eu-title">
+          PostgreSQL :6543
+        </text>
+        <text x="300" y="62" text-anchor="middle" class="pv-eu-mono">
+          partial unique idx
+        </text>
+        <text x="300" y="77" text-anchor="middle" class="pv-eu-mono">
+          Answer::upsert
+        </text>
+        <text x="300" y="92" text-anchor="middle" class="pv-eu-mono">
+          emulate prepares
+        </text>
+
+        <rect x="8" y="130" width="104" height="42" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="60" y="148" text-anchor="middle" class="pv-eu-tag pv-eu-tag--accent">
+          VERIFIED CI
+        </text>
+        <text x="60" y="163" text-anchor="middle" class="pv-eu-mono">
+          74 Feature Tests
+        </text>
+
+        <rect x="128" y="130" width="224" height="42" rx="9" fill="#0f172a" />
+        <text x="240" y="148" text-anchor="middle" class="pv-eu-light">
+          3s Poll · Dual Grading
+        </text>
+        <text x="240" y="163" text-anchor="middle" class="pv-eu-mono-light">
+          Live Monitor · Per-Student &amp; Per-Question
+        </text>
+
+        <line
+          x1="112"
+          y1="62"
+          x2="125"
+          y2="62"
+          stroke="#1d4ed8"
+          stroke-width="1.5"
+          marker-end="url(#arr-eujian)"
+        />
+        <line
+          x1="232"
+          y1="62"
+          x2="245"
+          y2="62"
+          stroke="#1d4ed8"
+          stroke-width="1.5"
+          marker-end="url(#arr-eujian)"
+        />
+        <line
+          x1="180"
+          y1="112"
+          x2="180"
+          y2="127"
+          stroke="#1d4ed8"
+          stroke-width="1.5"
+          marker-end="url(#arr-eujian)"
+        />
+        <line
+          x1="300"
+          y1="112"
+          x2="300"
+          y2="130"
+          stroke="#94a3b8"
+          stroke-width="1.2"
+          stroke-dasharray="3 3"
+        />
+      </svg>
+    </div>
+  )}
+
+  {slug === 'iku-rag' && (
+    <div class="pv-diagram-card">
+      <p class="pv-kicker">Split-Service Data Flow</p>
+      <svg
+        viewBox="0 0 360 184"
+        class="pv-svg"
+        role="img"
+        aria-label="DataIns IKU RAG split-service backend flow"
+      >
+        <defs>
+          <marker
+            id="arr-datains"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#1d4ed8" />
+          </marker>
+        </defs>
+
+        <rect x="12" y="16" width="146" height="58" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="85" y="40" text-anchor="middle" class="pv-node-title">
+          Operational Sheets
+        </text>
+        <text x="85" y="57" text-anchor="middle" class="pv-node-sub">
+          Dikti / IKU records
+        </text>
+
+        <rect
+          x="196"
+          y="16"
+          width="152"
+          height="68"
+          rx="10"
+          fill="#eff6ff"
+          stroke="#93c5fd"
+          stroke-width="1.3"
+        />
+        <text x="272" y="38" text-anchor="middle" class="pv-node-accent">
+          iku-rag-chatbot
+        </text>
+        <text x="272" y="55" text-anchor="middle" class="pv-node-title">
+          FastAPI + Python
+        </text>
+        <text x="272" y="71" text-anchor="middle" class="pv-node-sub">
+          Server-side filter &amp; math
+        </text>
+
+        <rect x="12" y="112" width="146" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="85" y="135" text-anchor="middle" class="pv-node-title">
+          dikti-indicator
+        </text>
+        <text x="85" y="152" text-anchor="middle" class="pv-node-sub">
+          Next.js + PostgreSQL
+        </text>
+
+        <rect x="196" y="112" width="152" height="54" rx="10" fill="#0f172a" />
+        <text x="272" y="135" text-anchor="middle" class="pv-node-light">
+          LLM Response Layer
+        </text>
+        <text x="272" y="152" text-anchor="middle" class="pv-sub-light">
+          Intent + phrasing only
+        </text>
+
+        <line
+          x1="158"
+          y1="45"
+          x2="193"
+          y2="45"
+          stroke="#1d4ed8"
+          stroke-width="1.5"
+          marker-end="url(#arr-datains)"
+        />
+        <line
+          x1="272"
+          y1="84"
+          x2="272"
+          y2="109"
+          stroke="#1d4ed8"
+          stroke-width="1.5"
+          marker-end="url(#arr-datains)"
+        />
+        <line
+          x1="158"
+          y1="139"
+          x2="194"
+          y2="139"
+          stroke="#94a3b8"
+          stroke-width="1.2"
+          stroke-dasharray="3 3"
+        />
+      </svg>
+    </div>
+  )}
+
+  {slug === 'cleansweep' && (
+    <div class="pv-bounty-wrap">
+      <div class="pv-bounty-head">
+        <p class="pv-kicker">Civic Micro-Bounty Workflow</p>
+        <span class="pv-bounty-note">Sole Backend Developer · 4-Person Team</span>
+      </div>
+      <div class="pv-bounty-steps">
+        <div class="pv-bounty-step">
+          <span class="pv-step-num">1</span>
+          <strong class="pv-step-title">Report Banner</strong>
+          <span class="pv-step-desc">Resident opens a street-corridor cleanup bounty.</span>
+        </div>
+        <div class="pv-bounty-step pv-bounty-step--accent">
+          <span class="pv-step-num">2</span>
+          <strong class="pv-step-title">Community Pool</strong>
+          <span class="pv-step-desc">Contributors top up the shared reward pool.</span>
+        </div>
+        <div class="pv-bounty-step">
+          <span class="pv-step-num">3</span>
+          <strong class="pv-step-title">Cleanup Proof</strong>
+          <span class="pv-step-desc">Volunteer removes banner and submits verification.</span>
+        </div>
+        <div class="pv-bounty-step pv-bounty-step--dark">
+          <span class="pv-step-num">4</span>
+          <strong class="pv-step-title">Claim Bounty</strong>
+          <span class="pv-step-desc">Reward settles via Monad prototype flow.</span>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {slug === 'savelo' && (
+    <div class="pv-savelo-card">
+      <div class="pv-savelo-top">
+        <div>
+          <p class="pv-kicker">Spatial Collection &amp; Budget Rules</p>
+          <p class="pv-savelo-sub">
+            <code>0.02°</code> lat/lng cells · 300+ places deduplicated by <code>place_id</code>
+          </p>
+        </div>
+        <div class="pv-grid-mini" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span class="is-hit"></span>
+          <span></span>
+          <span class="is-hit"></span>
+          <span></span>
+          <span class="is-hit"></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="pv-savelo-rule">
+        <span class="pv-rule-badge">Gemini Confidence Gate</span>
+        <span class="pv-rule-text">
+          Low-confidence price inferences fall back to deterministic midpoint values.
+        </span>
+      </div>
+
+      <div class="pv-tiers">
+        <div class="pv-tier-row">
+          <span class="pv-tier-name">Hemat</span>
+          <div class="pv-tier-track">
+            <span class="pv-tier-fill" style="width: 70%"></span>
+          </div>
+          <span class="pv-tier-pct">70%</span>
+        </div>
+        <div class="pv-tier-row">
+          <span class="pv-tier-name">Seimbang</span>
+          <div class="pv-tier-track">
+            <span class="pv-tier-fill" style="width: 85%"></span>
+          </div>
+          <span class="pv-tier-pct">85%</span>
+        </div>
+        <div class="pv-tier-row">
+          <span class="pv-tier-name">Experience</span>
+          <div class="pv-tier-track">
+            <span class="pv-tier-fill pv-tier-fill--full" style="width: 100%"></span>
+          </div>
+          <span class="pv-tier-pct">100%</span>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {slug === 'pad' && (
+    <div class="pv-pad-card">
+      <div class="pv-pad-head">
+        <p class="pv-kicker">Backend Architecture &amp; Contract</p>
+        <span class="pv-contract-chip">openapi.yaml</span>
+      </div>
+
+      <div class="pv-pad-layers">
+        <div class="pv-layer-row">
+          <span class="pv-layer-tag">Auth &amp; Guards</span>
+          <span class="pv-layer-val">
+            Laravel Sanctum (Student · Tutor · Admin), OTP &amp; Google OAuth
+          </span>
+        </div>
+        <div class="pv-layer-row pv-layer-row--accent">
+          <span class="pv-layer-tag">Service Layer</span>
+          <span class="pv-layer-val">
+            Controller → Service → Model + <code>ResponseDTO</code>
+          </span>
+        </div>
+        <div class="pv-layer-row">
+          <span class="pv-layer-tag">Booking Safety</span>
+          <span class="pv-layer-val">
+            MySQL transactions with <code>lockForUpdate()</code> slot guards
+          </span>
+        </div>
+        <div class="pv-layer-row">
+          <span class="pv-layer-tag">Payments</span>
+          <span class="pv-layer-val">
+            Xendit invoices &amp; idempotent webhooks (<code>external_id</code>)
+          </span>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .pv-root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pv-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  /* 1. DataIns SVG Flow */
+  .pv-diagram-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.05rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+
+  .pv-svg {
+    width: 100%;
+    height: auto;
+    margin: auto 0;
+  }
+
+  .pv-node-title {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #0f172a;
+  }
+
+  .pv-node-accent {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 600;
+    fill: #1d4ed8;
+  }
+
+  .pv-node-sub {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 8.5px;
+    font-weight: 500;
+    fill: #475569;
+  }
+
+  .pv-node-light {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #ffffff;
+  }
+
+  .pv-sub-light {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 8.5px;
+    font-weight: 500;
+    fill: #cbd5e1;
+  }
+
+  /* 0. E-Ujian UNIB 3-Column SVG Pipeline */
+  .pv-eu-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    font-weight: 600;
+    fill: #64748b;
+  }
+
+  .pv-eu-tag--accent {
+    fill: #1d4ed8;
+  }
+
+  .pv-eu-title {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 9.2px;
+    font-weight: 700;
+    fill: #0f172a;
+  }
+
+  .pv-eu-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.2px;
+    font-weight: 500;
+    fill: #475569;
+  }
+
+  .pv-eu-light {
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: #ffffff;
+  }
+
+  .pv-eu-mono-light {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.2px;
+    font-weight: 500;
+    fill: #cbd5e1;
+  }
+
+  /* 2. CleanSweep Civic Bounty Steps */
+  .pv-bounty-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.15rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+
+  .pv-bounty-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .pv-bounty-note {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .pv-bounty-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 640px) {
+    .pv-bounty-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .pv-root--wide .pv-bounty-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .pv-bounty-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.85rem;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+  }
+
+  .pv-bounty-step--accent {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+  }
+
+  .pv-bounty-step--dark {
+    background: var(--color-surface-dark);
+    border-color: var(--color-surface-dark);
+    color: #ffffff;
+  }
+
+  .pv-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--color-surface-subtle);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.15rem;
+  }
+
+  .pv-bounty-step--accent .pv-step-num {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .pv-bounty-step--dark .pv-step-num {
+    background: rgba(96, 165, 250, 0.22);
+    color: #93c5fd;
+  }
+
+  .pv-step-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .pv-step-desc {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .pv-bounty-step--dark .pv-step-desc {
+    color: #cbd5e1;
+  }
+
+  /* 3. Savelo Spatial Grid & Budget Tiers */
+  .pv-savelo-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.15rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+
+  .pv-savelo-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pv-savelo-sub {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--color-text-prose);
+  }
+
+  .pv-grid-mini {
+    display: grid;
+    grid-template-columns: repeat(3, 12px);
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .pv-grid-mini span {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+  }
+
+  .pv-grid-mini span.is-hit {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .pv-savelo-rule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.65rem 0.8rem;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .pv-rule-badge {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .pv-rule-text {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-text-prose);
+  }
+
+  .pv-tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .pv-tier-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 38px;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.76rem;
+  }
+
+  .pv-tier-name {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .pv-tier-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .pv-tier-fill {
+    display: block;
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 9999px;
+  }
+
+  .pv-tier-fill--full {
+    background: var(--color-accent);
+  }
+
+  .pv-tier-pct {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  /* 4. PAD2 Lazuardy Layered API & Contract */
+  .pv-pad-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.15rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+  }
+
+  .pv-pad-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pv-contract-chip {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.14rem 0.5rem;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    color: var(--color-accent);
+  }
+
+  .pv-pad-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .pv-layer-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.55rem 0.75rem;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .pv-layer-row--accent {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+  }
+
+  .pv-layer-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .pv-layer-row--accent .pv-layer-tag {
+    color: var(--color-accent);
+  }
+
+  .pv-layer-val {
+    font-size: 0.79rem;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+</style>

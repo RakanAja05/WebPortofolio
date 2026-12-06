@@ -1,4 +1,4 @@
-export type SectionId = 'sec00' | 'sec01' | 'sec02' | 'sec03' | 'sec04';
+export type SectionId = 'sec00' | 'sec01' | 'sec02' | 'sec03';
 
 export type ChunkSlot = 'c0' | 'c1' | 'c2';
 

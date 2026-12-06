@@ -1,79 +1,19 @@
 /* ==========================================================================
-   Strict Light Monochrome Editorial Technical & Organization Timeline UI
+   Blueprint Progressive Streaming & Cobalt X-Ray Structural Inspection Styles
    ========================================================================== */
 
-.bp-canvas-grid {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background-color: var(--color-bg);
-  background-image:
-    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: var(--grid-px, 0px) var(--grid-py, 0px);
-  mask-image: radial-gradient(ellipse 88% 76% at 50% 35%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 35%, #000 35%, transparent 100%);
-}
-
-/* ==========================================================================
-   Section & Single .bp-panel Container (NO overflow: hidden for sticky safety)
-   ========================================================================== */
-.bp-section {
-  position: relative;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.bp-panel {
-  --k: 0;
-  --progress: 0;
-  position: relative;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-panel);
-}
-
-.bp-timeline-runway {
+[data-bp-section] {
   position: relative;
 }
 
-@media (min-width: 768px) {
-  .bp-timeline-runway {
-    min-height: 195vh;
-  }
-
-  .bp-timeline-runway > .bp-panel {
-    position: sticky;
-    top: calc(var(--header-height, 57px) + 20px);
-    z-index: 20;
-  }
-
-  .bp-timeline-runway > .bp-panel .bp-sticky-bar {
-    position: relative;
-    top: auto;
-  }
-}
-
-/* Editorial Stage Wrapper for non-panel sections */
-.bp-editorial-stage {
-  --progress: 0;
+[data-bp-stage] {
   position: relative;
 }
 
-.bp-editorial-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: var(--space-lg);
-}
-
+/* Status & Telemetry Readouts */
 .bp-editorial-meta {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
   transition: opacity 160ms ease;
@@ -83,77 +23,16 @@
   opacity: 0.25;
 }
 
-.bp-section-hairline {
-  position: relative;
-  width: 100%;
-  height: 1px;
-  background: var(--color-border);
-  margin-top: var(--space-md);
-}
-
-.bp-section-hairline::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
-  transition: transform 80ms linear;
-}
-
-/* ==========================================================================
-   Sticky Terminal Header Bar (Single Organization Timeline Panel)
-   ========================================================================== */
-.bp-sticky-bar {
-  position: sticky;
-  top: var(--header-height, 57px);
-  z-index: 25;
-  height: calc(48px - 8px * var(--k, 0));
-  padding: 0 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  background: rgba(248, 250, 252, 0.96);
-  border-bottom: 1px solid var(--color-border);
-  border-top-left-radius: calc(var(--radius-2xl) - 1px);
-  border-top-right-radius: calc(var(--radius-2xl) - 1px);
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, calc(0.35 * var(--k, 0)));
-  transition: border-color var(--transition-fast);
-}
-
-.bp-sticky-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.bp-prompt {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bp-prompt-path {
-  color: var(--color-text-muted);
-}
-
-.bp-caret {
+/* Hero Typing Caret */
+.typing-caret {
   display: inline-block;
-  width: 6px;
-  height: 12px;
-  background: var(--color-text);
-  flex-shrink: 0;
-  animation: terminal-caret-blink 1.06s steps(1) infinite;
+  margin-left: 3px;
+  font-weight: 400;
+  color: var(--color-accent);
+  animation: nbCaretBlink 1s steps(1) infinite;
 }
 
-@keyframes terminal-caret-blink {
+@keyframes nbCaretBlink {
   0%,
   49% {
     opacity: 1;
@@ -164,705 +43,62 @@
   }
 }
 
-.bp-sticky-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.bp-sticky-meta {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-  transition: opacity 180ms ease;
-  white-space: nowrap;
-}
-
-.bp-sticky-meta.is-swapping {
-  opacity: 0.25;
-}
-
-.bp-sticky-status {
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--color-text-subtle);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-}
-
-.bp-sticky-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1.5px;
-  background: var(--color-accent);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
-  pointer-events: none;
-}
-
-/* ==========================================================================
-   Filter Bar & Sliding Monochrome Indicator
-   ========================================================================== */
-.bp-filter-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  padding: 0.65rem 1.1rem;
-  border-bottom: 1px solid var(--color-border-subtle);
-  background: var(--color-surface);
-}
-
-.bp-filter-bar {
-  position: relative;
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  background: var(--color-surface-hover);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.bp-filter-slider {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: var(--color-accent);
-  border-radius: var(--radius-md);
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.bp-filter-btn {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-mono);
-  font-size: 0.65625rem;
-  line-height: 1.3;
-  padding: 0.28rem 0.65rem;
-  border: none;
-  background: transparent;
-  color: var(--color-text-prose);
-  cursor: pointer;
-  border-radius: var(--radius-md);
-  transition: color var(--transition-fast);
-}
-
-.bp-filter-btn[aria-pressed='true'] {
-  color: var(--color-accent-text);
-}
-
-.bp-filter-bar:not([data-slider-ready='true']) .bp-filter-btn[aria-pressed='true'] {
-  background: var(--color-accent);
-}
-
-/* ==========================================================================
-   Organization Timeline Track Stage (25-Month Proportional Axis + Playhead)
-   ========================================================================== */
-.bp-track-stage {
-  position: relative;
-  padding: 1.5rem 1.15rem 1rem;
-}
-
-.bp-track-axis {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) 114px;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text-subtle);
-}
-
-.bp-axis-proportional {
-  position: relative;
-  height: 16px;
-}
-
-.bp-axis-tick {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.bp-axis-tick--start {
-  transform: translateX(0);
-}
-
-.bp-axis-tick--end {
-  transform: translateX(-100%);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.bp-track-body {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.bp-playhead-overlay {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(236px + 0.85rem);
-  right: calc(114px + 0.85rem);
-  pointer-events: none;
-  z-index: 6;
-}
-
-.bp-axis-guide {
-  position: absolute;
-  top: -0.35rem;
-  bottom: -0.25rem;
-  width: 1px;
-  border-left: 1px dashed var(--color-border);
-}
-
-.bp-head-marker {
-  position: absolute;
-  top: -0.45rem;
-  bottom: -0.3rem;
-  right: 0;
-  width: 1px;
-  background: var(--color-border-strong);
-}
-
-.bp-head-tag {
-  position: absolute;
-  bottom: -14px;
-  right: 0;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-}
-
-.bp-playhead {
-  position: absolute;
-  top: -0.45rem;
-  bottom: -0.3rem;
-  left: 0;
-  width: 1.5px;
-  background: var(--color-accent);
-  opacity: 0;
-  transform: translateX(0px);
-  transition: opacity 180ms ease;
-}
-
-.bp-playhead-pill {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  transform: translate(-50%, -100%);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-}
-
-.bp-track-row {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) 114px;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.42rem 0.4rem;
-  margin: 0 -0.4rem;
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    opacity var(--transition-fast);
-}
-
-.bp-track-row:hover,
-.bp-track-row.is-highlighted,
-.bp-track-row[data-selected='true'] {
-  background: var(--color-surface-subtle);
-}
-
-.bp-track-row.is-dimmed {
-  opacity: 0.3;
-}
-
-.bp-track-row[hidden] {
-  display: none;
-}
-
-.bp-org-role-meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.bp-org-role-meta .bp-shape {
-  margin-top: 0.25rem;
-}
-
-.bp-org-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.bp-org-name-row {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.bp-org-name {
-  font-family: var(--font-mono);
-  font-size: 0.65625rem;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.bp-current-badge {
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  padding: 1px 4px;
-  border-radius: var(--radius-sm);
-}
-
-.bp-role-title {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  line-height: 1.3;
-  color: var(--color-text-prose);
-}
-
-.bp-track-metric {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-  text-align: right;
-  line-height: 1.3;
-}
-
-.bp-track-metric small {
-  display: block;
-  font-size: 0.5625rem;
-  color: var(--color-text-subtle);
-}
-
-.bp-track-lane {
-  position: relative;
-  height: 26px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-}
-
-.bp-bar-fill {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-
-.bp-bar-fill--past {
-  background: var(--color-surface-hover);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text-prose);
-}
-
-.bp-bar-fill--hatch {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-accent);
-  color: var(--color-text);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(15, 23, 42, 0.16) 0,
-    rgba(15, 23, 42, 0.16) 1px,
-    transparent 1px,
-    transparent 5px
-  );
-}
-
-.bp-bar-caption {
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  font-weight: 500;
-  padding: 0 0.5rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.js .bp-bar-fill {
-  clip-path: inset(0 100% 0 0 round 6px);
-}
-
-/* Monochrome Shape Glyphs */
-.bp-shape {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-}
-
-.bp-shape--dot {
-  border-radius: 50%;
-  background: var(--color-text);
-}
-
-.bp-shape--ring {
-  border-radius: 50%;
-  border: 1.5px solid var(--color-text);
-  background: var(--color-surface);
-}
-
-.bp-shape--diamond {
-  background: var(--color-text);
-  transform: rotate(45deg) scale(0.85);
-}
-
-.bp-shape--square {
-  background: var(--color-text-prose);
-  border-radius: 1.5px;
-}
-
-/* Diamond Milestones */
-.bp-diamond {
-  position: absolute;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  background: var(--color-surface);
-  border: 1.5px solid var(--color-accent);
-  z-index: 4;
-  transform: translate(-50%, -50%) rotate(45deg) scale(1);
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease;
-}
-
-.js .bp-diamond {
-  transform: translate(-50%, -50%) rotate(45deg) scale(0);
-}
-
-.js .bp-diamond[data-active='true'] {
-  transform: translate(-50%, -50%) rotate(45deg) scale(1);
-  background: var(--color-accent);
-}
-
-.bp-node-pill {
-  position: absolute;
-  top: -18px;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  line-height: 1.2;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text);
-  white-space: nowrap;
-  z-index: 5;
-  pointer-events: none;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease;
-}
-
-.js .bp-node-pill {
-  opacity: 0;
-  transform: translate(-50%, 3px);
-}
-
-.js .bp-node-pill[data-active='true'] {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* Contextual Role Inspector inside Organization Timeline */
-.bp-org-inspector {
-  margin: 0.5rem 1.15rem 0.85rem;
-  padding: 0.75rem 0.9rem;
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.bp-org-inspector-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.bp-org-inspector-title {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.bp-org-inspector-focus {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  color: var(--color-text-prose);
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-}
-
-.bp-org-inspector-desc {
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--color-text-prose);
-}
-
-/* ==========================================================================
-   Card Top-Sweep Micro-Interaction & Editorial Log Footer (END)
-   ========================================================================== */
-.bp-top-sweep {
-  position: relative;
-}
-
-.bp-top-sweep::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 14px;
-  right: 14px;
-  height: 2px;
-  background: var(--color-accent);
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.bp-top-sweep:hover::before,
-.bp-top-sweep:focus-within::before {
-  transform: scaleX(1);
-}
-
-.bp-log-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  padding: 0.55rem 1.1rem;
-  border-top: 1px solid var(--color-border-subtle);
-  background: var(--color-surface-subtle);
-  border-bottom-left-radius: calc(var(--radius-2xl) - 1px);
-  border-bottom-right-radius: calc(var(--radius-2xl) - 1px);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-}
-
-.bp-log-footer-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-}
-
-.bp-end-badge {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-/* ==========================================================================
-   X-Ray Monochrome Inspection Mode (html[data-xray="true"])
-   ========================================================================== */
+/* X-Ray Structural Mode (html[data-xray="true"]) */
 .bp-xray-tag {
   display: none;
   position: absolute;
-  top: 0.45rem;
-  right: 0.55rem;
-  z-index: 12;
+  top: 0.85rem;
+  right: 1rem;
+  z-index: 40;
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.625rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 2px 6px;
+  letter-spacing: 0.04em;
+  padding: 0.22rem 0.55rem;
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  background: var(--color-surface-dark);
+  color: #ffffff;
+  border: 1px solid var(--color-accent-vivid);
+  box-shadow: var(--shadow-xs);
   pointer-events: none;
-  max-width: calc(100% - 1.1rem);
+  max-width: calc(100% - 2rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.bp-panel > .bp-xray-tag {
-  top: auto;
-  bottom: 2.35rem;
-  right: 0.85rem;
 }
 
 html[data-xray='true'] .bp-xray-tag {
   display: inline-block;
 }
 
-html[data-xray='true'] .bp-canvas-grid {
+html[data-xray='true'] [data-bp-section] {
   background-image:
-    linear-gradient(to right, var(--color-grid-xray) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-grid-xray) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(29, 78, 216, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+html[data-xray='true'] #contact[data-bp-section] {
+  background-image:
+    linear-gradient(to right, rgba(96, 165, 250, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.08) 1px, transparent 1px);
 }
 
 html[data-xray='true'] [data-bp-section],
-html[data-xray='true'] .bp-panel,
 html[data-xray='true'] [data-bp-stage],
 html[data-xray='true'] .project-card,
-html[data-xray='true'] .stack-group {
-  outline: 1px dashed var(--color-accent);
+html[data-xray='true'] .skill-card,
+html[data-xray='true'] .exp-card,
+html[data-xray='true'] .trw-showcase,
+html[data-xray='true'] .trw-summary-strip {
+  outline: 1px dashed rgba(29, 78, 216, 0.55);
   outline-offset: -2px;
 }
 
-/* ==========================================================================
-   Mobile & Tablet Responsiveness (< 768px) — Zero Overflow, Sticky Safe
-   ========================================================================== */
-@media (max-width: 767px) {
-  .bp-timeline-runway {
-    height: auto;
-    min-height: 0;
-  }
-
-  .bp-timeline-runway > .bp-panel {
-    position: relative;
-    top: auto;
-  }
-
-  .bp-sticky-bar {
-    padding: 0 0.75rem;
-  }
-
-  .bp-sticky-status {
-    display: none;
-  }
-
-  .bp-track-stage {
-    padding: 1.25rem 0.75rem 0.85rem;
-  }
-
-  .bp-track-axis {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
-
-  .bp-track-axis > span:first-child,
-  .bp-track-axis > span:last-child {
-    display: none;
-  }
-
-  .bp-playhead-overlay {
-    left: 0;
-    right: 0;
-  }
-
-  .bp-track-row {
-    grid-template-columns: 1fr auto;
-    gap: 0.4rem 0.65rem;
-    padding: 0.45rem 0;
-    margin: 0;
-  }
-
-  .bp-track-lane {
-    grid-column: 1 / -1;
-  }
-
-  .bp-node-pill,
-  .bp-head-tag {
-    display: none;
-  }
-
-  .bp-org-inspector {
-    margin: 0.4rem 0.75rem 0.75rem;
-  }
-
-  .bp-log-footer {
-    padding: 0.5rem 0.75rem;
-  }
-}
-
-/* ==========================================================================
-   Reduced Motion Accessibility Override
-   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .bp-timeline-runway {
-    height: auto !important;
-    min-height: 0 !important;
-  }
-
-  .bp-timeline-runway > .bp-panel {
-    position: relative !important;
-    top: auto !important;
-  }
-
-  .bp-caret {
+  .typing-caret {
     animation: none !important;
     opacity: 1 !important;
-  }
-
-  .js .bp-bar-fill {
-    clip-path: inset(0 0% 0 0 round 6px) !important;
-  }
-
-  .js .bp-diamond {
-    transform: translate(-50%, -50%) rotate(45deg) scale(1) !important;
-    background: var(--color-accent) !important;
-  }
-
-  .js .bp-node-pill {
-    opacity: 1 !important;
-    transform: translate(-50%, 0) !important;
   }
 }

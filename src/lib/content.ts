@@ -9,14 +9,12 @@ import type { CollectionEntry } from 'astro:content';
 export async function getVisibleProjects() {
   const isDev = import.meta.env.DEV;
   const projects = await getCollection('projects');
-  
+
   if (isDev) {
     return projects.sort((a, b) => a.data.order - b.data.order);
   }
-  
-  return projects
-    .filter(({ data }) => !data.draft)
-    .sort((a, b) => a.data.order - b.data.order);
+
+  return projects.filter(({ data }) => !data.draft).sort((a, b) => a.data.order - b.data.order);
 }
 
 /**
@@ -27,17 +25,17 @@ export async function getVisibleProjects() {
 export async function getVisibleNotes() {
   const isDev = import.meta.env.DEV;
   const notes = await getCollection('notes');
-  
+
   if (isDev) {
-    return notes.sort((a, b) => 
-      new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
+    return notes.sort(
+      (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
     );
   }
-  
+
   return notes
     .filter(({ data }) => !data.draft)
-    .sort((a, b) => 
-      new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
+    .sort(
+      (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
     );
 }
 

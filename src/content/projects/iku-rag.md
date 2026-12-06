@@ -1,6 +1,8 @@
 ---
-title: "IKU RAG Chatbot & Web Platform — DataIns"
-summary: "Split-service DataIns IKU system: a FastAPI RAG chatbot running server-side spreadsheet aggregations and a Next.js + PostgreSQL web backend for Dikti/IKU indicators."
+title: 'IKU RAG Chatbot & Web Platform — DataIns'
+eyebrow: Backend · 2026
+timelineDate: '2026'
+summary: 'Split-service IKU system: FastAPI RAG chatbot running server-side spreadsheet math + Next.js/PostgreSQL web backend.'
 role: Backend Engineer
 duration: Semester 5 (2026)
 status: Development / Internal Prototype
@@ -21,7 +23,7 @@ repos:
     url: https://github.com/pbsatr25/iku-rag-chatbot
   - label: Web Backend
     url: https://github.com/pbsatr25/dikti-indicator
-order: 1
+order: 2
 draft: false
 publishedAt: 2026-10-01
 ---

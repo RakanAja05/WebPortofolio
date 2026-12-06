@@ -1,4 +1,6 @@
 ---
+import ProjectSchematic from './ProjectSchematic.astro';
+
 export interface RepoLink {
   label: string;
   url: string;
@@ -8,107 +10,170 @@ interface Props {
   title: string;
   summary: string;
   role: string;
-  duration: string;
   slug: string;
   highlights: string[];
+  stack?: string[];
   repos: RepoLink[];
-  index: number;
-  status: string;
-  statusGroup: 'completed-api' | 'prototype' | 'in-development';
+  statusGroup: 'live' | 'completed-api' | 'prototype' | 'in-development';
+  demoUrl?: string;
   recognition?: string;
   isDraft?: boolean;
+  timelineDate?: string;
 }
 
 const {
   title,
   summary,
   role,
-  duration,
   slug,
   highlights,
+  stack = [],
   repos,
-  index,
-  status,
   statusGroup,
+  demoUrl,
   recognition,
   isDraft,
+  timelineDate,
 } = Astro.props;
 
-const statusShape =
-  statusGroup === 'completed-api' ? 'dot' : statusGroup === 'prototype' ? 'diamond' : 'ring';
-const isMultiRepo = repos.length > 1;
+const shortStatus =
+  statusGroup === 'live'
+    ? 'Live'
+    : statusGroup === 'completed-api'
+      ? 'API Ready'
+      : statusGroup === 'prototype'
+        ? 'Prototype'
+        : 'In Development';
+
 const primaryRepo = repos[0];
+const displayTags = stack.length > 0 ? stack : highlights;
+
+const architecturalFacts: Record<string, string[]> = {
+  'e-ujian-unib': [
+    'DB::transaction + lockForUpdate() with partial unique indexes prevents duplicate active exam attempts under concurrent clicks.',
+    'Sequenced vanilla JS autosave, wall-clock timer, and dual-mode essay grading — verified by 74 PHPUnit feature tests.',
+  ],
+  'iku-rag': [
+    'Separates server-side Python/FastAPI spreadsheet aggregations from LLM intent & phrasing.',
+    'Connects Dikti/IKU operational sources behind restricted DNS with Next.js + PostgreSQL.',
+  ],
+  cleansweep: [
+    'Sole backend developer in a four-person team for the Monad Blitz Jogja Vol. 2 prototype.',
+    'Implemented backend support for bounty creation, community pool top-ups, and cleanup claims.',
+  ],
+  savelo: [
+    'Built in May 2026 (~1 month), deduplicating 300+ places across 0.02° spatial grid cells.',
+    'Applies confidence-gated midpoint fallbacks on Gemini estimates and 70/85/100% budget tiers.',
+  ],
+  pad: [
+    'Two-semester sole-backend API (Jul–Dec 2025 & Feb–Jun 2026) with Controller → Service → Model.',
+    'Protects bookings via lockForUpdate() and verifies Xendit webhooks idempotently with OpenAPI YAML.',
+  ],
+};
+
+const facts = architecturalFacts[slug] ?? [];
+const layoutVariant =
+  slug === 'cleansweep'
+    ? 'stacked'
+    : slug === 'iku-rag' || slug === 'pad'
+      ? 'reversed'
+      : 'standard';
 ---
 
 <article
   id={`project-${slug}`}
-  class={`project-card bp-top-sweep ${isMultiRepo ? 'project-card--multi' : ''}`}
+  class={`project-card project-card--${layoutVariant}`}
   data-project-slug={slug}
   data-project-status={statusGroup}
 >
-  <div class="card-body">
-    <div class="card-top-row">
-      <div class="card-eyebrow">
-        {String(index).padStart(2, '0')} · {role} · {duration}
+  <div class="card-layout">
+    <div class="card-body">
+      <div class="card-meta-line">
+        <span class="card-role">{role}</span>
+        {timelineDate && <span class="card-date">{timelineDate}</span>}
+        <span class={`card-status card-status--${statusGroup}`}>{shortStatus}</span>
       </div>
-      <span class="card-status-pill">
-        <span class={`bp-shape bp-shape--${statusShape}`} aria-hidden="true"></span>
-        <span>{status}</span>
-      </span>
-    </div>
 
-    {recognition && <div class="card-recognition">◆ {recognition}</div>}
-    {isDraft && <span class="badge badge-draft">Draft</span>}
-
-    <h3 class="card-title">
-      {isMultiRepo ? (
-        <span>{title}</span>
-      ) : (
-        <a
-          href={primaryRepo.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="card-stretched-link"
-          aria-label={`${title} — View Repository on GitHub (opens in new tab)`}
-        >
-          {title} <span class="arrow" aria-hidden="true">↗</span>
-        </a>
+      {(recognition || isDraft) && (
+        <div class="card-badges">
+          {recognition && <span class="card-recognition">◆ {recognition}</span>}
+          {isDraft && <span class="badge badge-draft">Draft</span>}
+        </div>
       )}
-    </h3>
 
-    <p class="card-summary">{summary}</p>
+      <h3 class="card-title">
+        <a href={`/work/${slug}`} class="card-title-link">
+          {title}
+        </a>
+      </h3>
 
-    <ul class="card-tags" aria-label="Technologies">
-      {highlights.map((tech) => (
-        <li class="tag-item">{tech}</li>
-      ))}
-    </ul>
-  </div>
+      <p class="card-summary">{summary}</p>
 
-  {isMultiRepo ? (
-    <div class="card-log-foot card-log-foot--multi">
-      <div class="card-repo-actions">
-        {repos.map((repo, rIdx) => (
+      {facts.length > 0 && (
+        <ul class="card-facts">
+          {facts.map((fact) => (
+            <li>{fact}</li>
+          ))}
+        </ul>
+      )}
+
+      <ul class="card-tags" aria-label="Technologies">
+        {displayTags.map((tech) => (
+          <li class="tag-pill">{tech}</li>
+        ))}
+      </ul>
+
+      <div class="card-actions">
+        <a href={`/work/${slug}`} class="card-case-btn">
+          <span>Read Case Study</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        {demoUrl && (
           <a
-            href={repo.url}
+            href={demoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class={`card-repo-btn ${rIdx === 0 ? 'card-repo-btn--primary' : ''}`}
-            aria-label={`${title} — ${repo.label} repository on GitHub (opens in new tab)`}
+            class="card-demo-btn"
+            aria-label={`${title} — Live Demo (opens in new tab)`}
           >
-            <span>{repo.label}</span>
+            <span>Live Demo</span>
             <span aria-hidden="true">↗</span>
           </a>
-        ))}
+        )}
+
+        {repos.length > 1 ? (
+          repos.map((repo) => (
+            <a
+              href={repo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card-repo-btn"
+              aria-label={`${title} — ${repo.label} repository on GitHub (opens in new tab)`}
+            >
+              <span>{repo.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))
+        ) : (
+          <a
+            href={primaryRepo.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="card-repo-btn"
+            aria-label={`${title} — View on GitHub (opens in new tab)`}
+          >
+            <span>GitHub Repo</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
-      <span class="card-hash" aria-hidden="true">2 REPOS</span>
     </div>
-  ) : (
-    <div class="card-log-foot" aria-hidden="true">
-      <span class="card-tail-cue">View Repository ↗</span>
-      <span class="card-hash">GITHUB · {slug.toUpperCase()}</span>
+
+    <div class="card-visual">
+      <ProjectSchematic slug={slug} layout={layoutVariant === 'stacked' ? 'wide' : 'panel'} />
     </div>
-  )}
+  </div>
 </article>
 
 <style>
@@ -116,197 +181,282 @@ const primaryRepo = repos[0];
     position: relative;
     display: flex;
     flex-direction: column;
-    scroll-margin-top: calc(var(--header-height, 57px) + 20px);
+    scroll-margin-top: 6rem;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-panel);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
   }
 
-  .project-card:focus-within {
-    border-color: var(--color-accent);
+  @media (hover: hover) and (pointer: fine) {
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+
+  .card-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.65rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 900px) {
+    .project-card--standard .card-layout {
+      grid-template-columns: 1.22fr 1fr;
+      gap: 2rem;
+      padding: 1.9rem;
+    }
+
+    .project-card--reversed .card-layout {
+      grid-template-columns: 1fr 1.22fr;
+      gap: 2rem;
+      padding: 1.9rem;
+    }
+
+    .project-card--reversed .card-visual {
+      order: -1;
+    }
+
+    .project-card--stacked .card-layout {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding: 1.9rem;
+    }
   }
 
   .card-body {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    padding: var(--space-lg);
+    gap: 0.85rem;
   }
 
-  .card-top-row {
+  .card-meta-line {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-sm);
     flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
   }
 
-  .card-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
+  .card-role {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-prose);
+  }
+
+  .card-date {
+    font-size: 0.8rem;
     color: var(--color-text-muted);
+    padding-left: 0.65rem;
+    border-left: 1px solid var(--color-border);
   }
 
-  .card-status-pill {
+  .card-status {
+    margin-left: auto;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.18rem 0.65rem;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+
+  .card-status--live {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    color: var(--color-text-prose);
-    background: var(--color-surface-subtle);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.15rem 0.45rem;
+    background: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-text);
   }
 
-  .card-recognition {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 500;
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    padding: 0.15rem 0.45rem;
-    margin-bottom: var(--space-sm);
-    align-self: flex-start;
-  }
-
-  .badge {
-    margin-bottom: var(--space-sm);
-    align-self: flex-start;
-  }
-
-  .card-title {
-    font-size: var(--text-xl);
-    font-weight: 600;
-    margin-bottom: var(--space-sm);
-    line-height: var(--leading-snug);
-  }
-
-  .card-stretched-link {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .card-stretched-link::after {
+  .card-status--live::before {
     content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-2xl);
-    z-index: 4;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-text);
+    flex-shrink: 0;
   }
 
-  .card-stretched-link:focus-visible {
-    outline: none;
+  .card-status--completed-api {
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-accent);
   }
 
-  .card-stretched-link:focus-visible::after {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .arrow {
-    display: inline-block;
-  }
-
-  .card-summary {
-    color: var(--color-text-prose);
-    margin-bottom: auto;
-    padding-bottom: var(--space-lg);
-    line-height: var(--leading-relaxed);
-    text-wrap: pretty;
-  }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-    list-style: none;
-    padding: 0;
-  }
-
-  .tag-item {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    padding: 0.2rem 0.55rem;
+  .card-status--prototype {
     background: var(--color-surface-subtle);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     color: var(--color-text-prose);
   }
 
-  .card-log-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    padding: 0.6rem var(--space-lg);
-    border-top: 1px solid var(--color-border-subtle);
+  .card-status--in-development {
     background: var(--color-surface-subtle);
-    border-bottom-left-radius: calc(var(--radius-2xl) - 1px);
-    border-bottom-right-radius: calc(var(--radius-2xl) - 1px);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
+    border: 1px dashed var(--color-border-strong);
     color: var(--color-text-muted);
   }
 
-  .card-log-foot--multi {
-    flex-wrap: wrap;
-    padding: 0.65rem var(--space-lg);
-  }
-
-  .card-repo-actions {
+  .card-badges {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
   }
 
+  .card-recognition {
+    align-self: flex-start;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    padding: 0.22rem 0.65rem;
+  }
+
+  .card-title {
+    font-size: clamp(1.28rem, 1.9vw, 1.52rem);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+  }
+
+  .card-title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .card-summary {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--color-text-prose);
+  }
+
+  .card-facts {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    font-size: 0.87rem;
+    line-height: 1.52;
+    color: var(--color-text-muted);
+  }
+
+  .card-facts li {
+    position: relative;
+    padding-left: 0.95rem;
+  }
+
+  .card-facts li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.56em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .tag-pill {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 0.2rem 0.62rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-prose);
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+  }
+
+  .card-case-btn,
+  .card-demo-btn,
   .card-repo-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    padding: 0.34rem 0.68rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border-strong);
-    background: var(--color-surface);
-    color: var(--color-text);
+    gap: 0.38rem;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.54rem 1rem;
+    border-radius: var(--radius-lg);
     transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast),
       background-color var(--transition-fast),
-      color var(--transition-fast),
-      border-color var(--transition-fast);
+      border-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
-  .card-repo-btn--primary {
+  .card-case-btn {
     background: var(--color-accent);
-    color: var(--color-accent-text);
+    border: 1px solid var(--color-accent);
+    color: #ffffff;
+    box-shadow: var(--shadow-btn);
+  }
+
+  .card-case-btn:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-btn-hover);
+  }
+
+  .card-demo-btn {
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-accent);
+  }
+
+  .card-demo-btn:hover {
+    background: var(--color-accent);
     border-color: var(--color-accent);
+    color: var(--color-accent-text);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-btn-hover);
+  }
+
+  .card-repo-btn {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
   }
 
   .card-repo-btn:hover {
-    background: var(--color-accent-hover);
-    color: var(--color-accent-text);
-    border-color: var(--color-accent-hover);
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-subtle);
+    transform: translateY(-2px);
   }
 
-  .card-hash {
-    color: var(--color-text-subtle);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 360px) {
-    .card-body {
-      padding: var(--space-md);
-    }
-
-    .card-title {
-      font-size: var(--text-lg);
-    }
+  .card-visual {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 </style>

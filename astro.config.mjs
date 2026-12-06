@@ -13,7 +13,7 @@ export default defineConfig({
       assetsInlineLimit: 0,
       modulePreload: {
         resolveDependencies: (_filename, deps) =>
-          deps.filter((dep) => !/bp-sec0[1-4]|bp-sec00-c2/.test(dep)),
+          deps.filter((dep) => !/bp-sec0[1-3]|bp-sec00-c2/.test(dep)),
       },
       rollupOptions: {
         output: {

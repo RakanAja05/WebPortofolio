@@ -1,10 +1,12 @@
 ---
+import { SITE } from '../data/site';
+
 const siteUrl = Astro.site?.toString() || 'https://rakanizi.dev';
 
 const jsonLD = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Muhammad Rakan Hibrizi',
+  name: SITE.name,
   jobTitle: 'Software Engineering Student (Backend Focus)',
   description:
     'Software Engineering undergraduate student at Universitas Gadjah Mada focused on backend engineering, REST APIs, database design, and server-side AI pipelines.',
@@ -18,15 +20,13 @@ const jsonLD = {
     'Database Design',
     'Laravel',
     'FastAPI',
+    'Python',
     'PostgreSQL',
     'MySQL',
     'OpenAPI / Swagger',
   ],
   url: siteUrl,
-  sameAs: [
-    'https://github.com/RakanAja05',
-    'https://www.linkedin.com/in/muhammad-rakan-hibrizi-766776316',
-  ],
+  sameAs: [SITE.githubUrl, SITE.linkedinUrl],
 };
 ---
 

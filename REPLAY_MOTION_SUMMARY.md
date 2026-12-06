@@ -17,12 +17,14 @@ Successfully implemented replay animations for all entrance effects. Elements no
 ### Two-Observer Architecture
 
 **Enter Observer** (`enterObserver`):
+
 - **Threshold**: `0` (triggers as soon as any part enters)
 - **rootMargin**: `'0px 0px -8% 0px'` (shrunk viewport, 8% from bottom)
 - **Behavior**: When element intersects, starts 80ms timer. If still intersecting after debounce, adds `.revealed` class. If element leaves before timer fires, cancels timer.
 - **Purpose**: Prevents animation on elements that fly past during fast scroll or smooth anchor jumps.
 
 **Exit Observer** (`exitObserver`):
+
 - **Threshold**: `0` (triggers when element completely leaves)
 - **rootMargin**: `'0px'` (actual viewport, no shrinking)
 - **Behavior**: When element stops intersecting (completely out of view), cancels any pending timer and removes `.revealed` class.
@@ -31,6 +33,7 @@ Successfully implemented replay animations for all entrance effects. Elements no
 ### Instant Reset Pattern
 
 **CSS Implementation**:
+
 ```css
 /* Unrevealed state: no transition, instant snap */
 .js .reveal {
@@ -43,8 +46,9 @@ Successfully implemented replay animations for all entrance effects. Elements no
 .js .reveal.revealed {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1), 
-              transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--replay-duration) cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
 ```
@@ -61,6 +65,7 @@ Successfully implemented replay animations for all entrance effects. Elements no
 ### Direction-Aware Entrance
 
 **Implementation**:
+
 ```javascript
 let lastScrollY = window.scrollY;
 const updateScrollDirection = () => {
@@ -73,8 +78,9 @@ window.addEventListener('scroll', updateScrollDirection, { passive: true });
 ```
 
 **CSS**:
+
 ```css
-html[data-scroll-dir="up"] .js .reveal {
+html[data-scroll-dir='up'] .js .reveal {
   transform: translateY(calc(var(--replay-travel) * -1));
 }
 ```
@@ -84,6 +90,7 @@ When scrolling up, elements enter from above instead of below (translateY negati
 ### Tunable Parameters
 
 **In `:root`**:
+
 - `--replay-travel: 24px` — distance elements move during entrance
 - `--replay-duration: 600ms` — entrance animation duration
 
@@ -101,6 +108,7 @@ When scrolling up, elements enter from above instead of below (translateY negati
 2. **Enter Observer**: When hero starts entering viewport, removes `.is-reset` class
 
 **CSS Reset State** (`.is-reset`):
+
 ```css
 .js .hero.is-reset .label,
 .js .hero.is-reset h1,
@@ -117,6 +125,7 @@ When scrolling up, elements enter from above instead of below (translateY negati
 ### Profile Card Typing Replay
 
 **Reset state**:
+
 ```css
 .js .hero.is-reset .profile-card .line {
   animation: none;
@@ -131,6 +140,7 @@ Each line has individual delays (0ms, 90ms, 180ms, ..., 1080ms) via `[data-line=
 ### H1 Highlight Sweep Replay
 
 **Reset state**:
+
 ```css
 .js .hero.is-reset .highlight::after {
   animation: none;
@@ -145,6 +155,7 @@ Sweeps from 0% to 100% background-size on re-entry.
 ### Section Hairlines
 
 Hairlines (`.section-line`) animate via:
+
 ```css
 .section-header.revealed .section-line {
   transform: scaleX(1);
@@ -168,13 +179,14 @@ Since `.section-header` itself is a `.reveal` element with the two-observer syst
 ### prefers-reduced-motion
 
 **JavaScript**:
+
 ```javascript
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!prefersReducedMotion) {
   // All observers and scroll direction tracking
 } else {
   // Immediately reveal all, no observers
-  document.querySelectorAll('.reveal').forEach(el => el.classList.add('revealed'));
+  document.querySelectorAll('.reveal').forEach((el) => el.classList.add('revealed'));
 }
 ```
 
@@ -206,14 +218,16 @@ if (!prefersReducedMotion) {
 
 ### Automated Tests ✅
 
-**Build**: 
+**Build**:
+
 ```
 ✅ 5 pages generated successfully
 ✅ sitemap-index.xml created
 ✅ Build time: 1.61s
 ```
 
-**Check script**: 
+**Check script**:
+
 ```
 ✅ Draft route test passed
 ✅ No draft entries in production build
@@ -260,8 +274,10 @@ if (!prefersReducedMotion) {
 ## Files Changed
 
 ### `src/styles/motion.css`
+
 **Lines**: +68 insertions, -6 deletions  
 **Changes**:
+
 - Added `:root` with `--replay-travel` and `--replay-duration`
 - Updated `.reveal` to use `transition: none` initially
 - Updated `.reveal.revealed` to have transitions with stagger
@@ -270,8 +286,10 @@ if (!prefersReducedMotion) {
 - Updated `@media (prefers-reduced-motion)` to cover all new states
 
 ### `src/layouts/BaseLayout.astro`
+
 **Lines**: +155 insertions, -57 deletions  
 **Changes**:
+
 - Added `prefersReducedMotion` detection
 - Implemented scroll direction tracking with `requestAnimationFrame` throttling
 - Replaced single reveal observer with two-observer system (enter + exit)
@@ -282,16 +300,20 @@ if (!prefersReducedMotion) {
 - Separated header scroll logic (remains independent)
 
 ### `src/pages/index.astro`
+
 **Lines**: +17 insertions, -13 deletions  
 **Changes**:
+
 - Added `.js` guards to `.profile-card .line` rules
 - Added `.is-reset` state for profile card lines
 - Added `.is-reset` state for `.highlight::after`
 - Ensured all hero-bound animations respect reset state
 
 ### `VISUAL_POLISH_REPORT.md`
+
 **Lines**: +102 insertions  
 **Changes**:
+
 - Added "Replay Animations Update" section with full implementation details
 
 ---
@@ -336,12 +358,13 @@ Located in `:root` in `src/styles/motion.css`:
 
 ```css
 :root {
-  --replay-travel: 24px;      /* Vertical distance during entrance */
-  --replay-duration: 600ms;   /* Entrance animation duration */
+  --replay-travel: 24px; /* Vertical distance during entrance */
+  --replay-duration: 600ms; /* Entrance animation duration */
 }
 ```
 
 **To adjust**:
+
 - Increase `--replay-travel` for more dramatic entrances
 - Decrease for subtle motion
 - Adjust `--replay-duration` for faster/slower animations
@@ -362,7 +385,7 @@ Located in `:root` in `src/styles/motion.css`:
 ✅ Project cards (stagger 0-6)  
 ✅ Stack groups (stagger 0-6)  
 ✅ About prose and panel (stagger 0-1)  
-✅ Contact panel  
+✅ Contact panel
 
 ---
 
@@ -375,7 +398,7 @@ Located in `:root` in `src/styles/motion.css`:
 ✅ Tag hover state — CSS hover state  
 ✅ Scrollspy active highlighting — separate observer  
 ✅ Header blur on scroll — scroll position based  
-✅ Theme toggle icon rotation — click-based class  
+✅ Theme toggle icon rotation — click-based class
 
 ---
 
@@ -412,7 +435,7 @@ All four tasks completed successfully:
 ✅ **Task 1**: Repeatable scroll reveal with two-observer system, debounced entry, instant off-screen reset, direction-aware entrance, tunable parameters  
 ✅ **Task 2**: Hero, profile card, highlight sweep, and section hairlines all replay via `.is-reset` mechanism  
 ✅ **Task 3**: prefers-reduced-motion fully supported, no layout shift, observer callbacks efficient, all existing functionality preserved  
-✅ **Task 4**: Build passes, code inspection clean, comprehensive documentation of what could not be verified  
+✅ **Task 4**: Build passes, code inspection clean, comprehensive documentation of what could not be verified
 
 The implementation is production-ready pending browser testing. Code is maintainable (CSS-first, clear separation of concerns), performant (efficient observers, minimal JS), and accessible (reduced-motion support, no-JS fallback).
 

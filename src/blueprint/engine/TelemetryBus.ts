@@ -10,28 +10,25 @@ import type {
 type SnapshotListener = (snapshot: EngineSnapshot) => void;
 
 const SECTION_LABELS: Record<SectionId, string> = {
-  sec00: 'HERO // PROFILE',
-  sec01: 'WORK // CASE_STUDIES',
-  sec02: 'STACK // MATRIX',
-  sec03: 'ABOUT // ORG_TIMELINE',
-  sec04: 'CONTACT // AVAILABILITY',
+  sec00: 'HERO // IDENTITY',
+  sec01: 'SKILLS // PLAYGROUND',
+  sec02: 'WORK // TIMELINE',
+  sec03: 'CONTACT // COMPOSER',
 };
 
 // Baseline un-cached sizes aligned with actual Rollup JS chunks until fetched
 const BASELINE_C1_BYTES: Record<SectionId, number> = {
-  sec00: 760,
-  sec01: 680,
-  sec02: 690,
-  sec03: 640,
-  sec04: 660,
+  sec00: 950,
+  sec01: 1450,
+  sec02: 1400,
+  sec03: 1100,
 };
 
 const BASELINE_C2_BYTES: Record<SectionId, number> = {
-  sec00: 1850,
-  sec01: 2210,
-  sec02: 2360,
-  sec03: 1700,
-  sec04: 1255,
+  sec00: 1500,
+  sec01: 1650,
+  sec02: 1200,
+  sec03: 1100,
 };
 
 function createInitialSection(id: SectionId): SectionTelemetryState {
@@ -79,7 +76,6 @@ export class TelemetryBus {
         sec01: createInitialSection('sec01'),
         sec02: createInitialSection('sec02'),
         sec03: createInitialSection('sec03'),
-        sec04: createInitialSection('sec04'),
       },
     };
     this.recomputeTotals();
@@ -135,7 +131,7 @@ export class TelemetryBus {
   }
 
   public resetChunksForReplay(saveDataMode: boolean): void {
-    const ids: SectionId[] = ['sec00', 'sec01', 'sec02', 'sec03', 'sec04'];
+    const ids: SectionId[] = ['sec00', 'sec01', 'sec02', 'sec03'];
     for (const id of ids) {
       const sec = this.snapshot.sections[id];
       sec.c1 = {
@@ -218,12 +214,15 @@ export class TelemetryBus {
 
       totalJs += c1Bytes + c2Bytes;
 
-      if (sec.lifecycle === 'PLAYING' && (sec.c1.status === 'CACHED' || sec.c2.status === 'CACHED')) {
+      if (
+        sec.lifecycle === 'PLAYING' &&
+        (sec.c1.status === 'CACHED' || sec.c2.status === 'CACHED')
+      ) {
         activeLoops++;
       }
     }
 
-    // Critical eager chunk is only sec00:c1; the other 9 bp-sec* JS chunks are deferred until scroll/idle
+    // Critical eager chunk is only sec00:c1; the other 7 bp-sec* JS chunks are deferred until scroll/idle
     const eagerJsCost = this.criticalBaselineBytes || BASELINE_C1_BYTES.sec00;
     const deferredBytes = Math.max(0, totalJs - eagerJsCost);
     const deferredPct = totalJs > 0 ? Math.round((deferredBytes / totalJs) * 100) : 0;

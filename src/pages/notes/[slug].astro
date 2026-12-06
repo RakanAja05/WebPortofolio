@@ -49,7 +49,9 @@ const isDev = import.meta.env.DEV;
       </div>
 
       <footer class="note-footer">
-        <a href="/notes" class="back-link">← All Notes</a>
+        <a href="/notes" class="back-link">
+          ← All Notes
+        </a>
       </footer>
     </div>
   </article>
@@ -59,7 +61,7 @@ const isDev = import.meta.env.DEV;
   .container {
     max-width: min(82ch, 100%);
     margin: 0 auto;
-    padding: var(--space-4xl) var(--space-xl);
+    padding: 7rem var(--space-xl) var(--space-4xl);
   }
 
   .note-header {
@@ -105,7 +107,7 @@ const isDev = import.meta.env.DEV;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--shadow-card);
   }
 
   .prose :global(h2) {

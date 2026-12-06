@@ -1,8 +1,10 @@
 ---
-title: "PAD2 Lazuardy — Online Tutoring Platform"
-summary: "REST API backend for an online tutoring platform with scheduling and booking workflows, Sanctum auth, Xendit webhooks, and OpenAPI YAML contracts."
+title: 'PAD2 Lazuardy — Online Tutoring Platform'
+eyebrow: Backend · 2025–2026
+timelineDate: 'Jul–Dec 2025 · Feb–Jun 2026'
+summary: 'Two-semester sole-backend REST API for online tutoring: scheduling/booking workflows, Sanctum auth, Xendit webhooks, and OpenAPI YAML.'
 role: Sole Backend Developer
-duration: Mar – Jun 2026
+duration: July–December 2025 & February–June 2026 (Two Semesters)
 status: Backend Completed (API Ready)
 statusGroup: completed-api
 stack:
@@ -22,7 +24,7 @@ repos:
     url: https://github.com/RakanAja05/PAD2_Lazuardy_BE
 links:
   repo: https://github.com/RakanAja05/PAD2_Lazuardy_BE
-order: 2
+order: 5
 draft: false
 publishedAt: 2026-06-17
 ---

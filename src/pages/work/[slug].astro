@@ -2,6 +2,7 @@
 import { getVisibleProjects } from '../../lib/content';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectSchematic from '../../components/ProjectSchematic.astro';
 
 export async function getStaticPaths() {
   const projects = await getVisibleProjects();
@@ -12,8 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
-const headings: Array<{ depth: number; slug: string; text: string }> = [];
+const { Content, headings } = await render(project);
 
 const allProjects = await getVisibleProjects();
 const currentIndex = allProjects.findIndex((p) => p.id === project.id);
@@ -22,22 +22,31 @@ const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentI
 
 const isDraft = project.data.draft;
 const isDev = import.meta.env.DEV;
+const statusLabel = project.data.statusGroup === 'live' ? 'Live' : project.data.status;
 ---
 
-<BaseLayout title={`${project.data.title} - Muhammad Rakan Hibrizi`} description={project.data.summary}>
+<BaseLayout
+  title={`${project.data.title} - Muhammad Rakan Hibrizi`}
+  description={project.data.summary}
+>
   <div class="reading-progress" id="reading-progress"></div>
   <article class="project">
     <div class="container">
       <header class="project-header">
+        <a href="/#work" class="back-case-link">
+          ← Back to Selected Work
+        </a>
         {isDraft && isDev && (
           <div class="draft-badge">
             <span class="badge badge-draft">Draft</span>
           </div>
         )}
-        <span class="case-eyebrow">~/work/{project.id}</span>
-        {project.data.recognition && (
-          <div class="case-recognition">◆ {project.data.recognition}</div>
-        )}
+        <div class="case-eyebrow-row">
+          <span class="case-eyebrow">~/work/{project.id}</span>
+          {project.data.recognition && (
+            <div class="case-recognition">◆ {project.data.recognition}</div>
+          )}
+        </div>
         <h1>{project.data.title}</h1>
         <p class="summary">{project.data.summary}</p>
 
@@ -58,7 +67,9 @@ const isDev = import.meta.env.DEV;
           </div>
           <div class="meta-item">
             <span class="meta-label">Status</span>
-            <span class="status" data-status={project.data.statusGroup}>{project.data.status}</span>
+            <span class="status" data-status={project.data.statusGroup} title={project.data.status}>
+              {statusLabel}
+            </span>
           </div>
         </div>
 
@@ -75,15 +86,29 @@ const isDev = import.meta.env.DEV;
             </a>
           ))}
           {project.data.links?.demo && (
-            <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer" class="project-link">
+            <a
+              href={project.data.links.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+            >
               Live Demo ↗
             </a>
           )}
           {project.data.links?.docs && (
-            <a href={project.data.links.docs} target="_blank" rel="noopener noreferrer" class="project-link">
+            <a
+              href={project.data.links.docs}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link"
+            >
               Documentation ↗
             </a>
           )}
+        </div>
+
+        <div class="case-schematic-wrap">
+          <ProjectSchematic slug={project.id} />
         </div>
       </header>
 
@@ -147,7 +172,29 @@ const isDev = import.meta.env.DEV;
   .container {
     max-width: min(82ch, 100%);
     margin: 0 auto;
-    padding: var(--space-3xl) var(--space-xl);
+    padding: 7rem var(--space-xl) var(--space-3xl);
+  }
+
+  .back-case-link {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-bottom: var(--space-md);
+  }
+
+  .back-case-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .case-eyebrow-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: var(--space-sm);
   }
 
   .case-eyebrow {
@@ -155,19 +202,18 @@ const isDev = import.meta.env.DEV;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-muted);
-    margin-bottom: var(--space-sm);
   }
 
   .case-recognition {
     display: inline-block;
-    margin-left: var(--space-sm);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    padding: 0.15rem 0.5rem;
-    background: var(--color-surface-hover);
-    border: 1px solid var(--color-border-strong);
+    font-weight: 600;
+    padding: 0.16rem 0.55rem;
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent-border);
     border-radius: var(--radius-sm);
-    color: var(--color-text);
+    color: var(--color-accent);
   }
 
   .project-header {
@@ -194,7 +240,7 @@ const isDev = import.meta.env.DEV;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--shadow-card);
   }
 
   .meta-item {
@@ -215,26 +261,45 @@ const isDev = import.meta.env.DEV;
     text-transform: uppercase;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
+    font-weight: 600;
     display: inline-block;
     align-self: flex-start;
-    padding: 0.15rem 0.45rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border-strong);
+    padding: 0.16rem 0.5rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
   }
 
-  .status[data-status='completed-api'] {
+  .status[data-status='live'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     background: var(--color-accent);
     color: var(--color-accent-text);
     border-color: var(--color-accent);
   }
 
+  .status[data-status='live']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-text);
+    flex-shrink: 0;
+  }
+
+  .status[data-status='completed-api'] {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    border-color: var(--color-accent-border);
+  }
+
   .status[data-status='prototype'] {
     color: var(--color-text);
-    background: var(--color-surface-hover);
+    background: var(--color-surface-subtle);
   }
 
   .status[data-status='in-development'] {
-    color: var(--color-text);
+    color: var(--color-text-muted);
     background: var(--color-surface-subtle);
     border-style: dashed;
   }
@@ -260,21 +325,29 @@ const isDev = import.meta.env.DEV;
     display: flex;
     gap: var(--space-sm);
     flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
   }
 
   .project-link {
     padding: 0.55rem 1.05rem;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-weight: 600;
     background: var(--color-accent);
     color: var(--color-accent-text);
     border: 1px solid var(--color-accent);
     border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-btn);
   }
 
   .project-link:hover {
     background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
     color: var(--color-accent-text);
+  }
+
+  .case-schematic-wrap {
+    margin-top: var(--space-lg);
   }
 
   .toc {
@@ -311,14 +384,14 @@ const isDev = import.meta.env.DEV;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--shadow-card);
   }
 
   .prose :global(h2) {
     margin-top: var(--space-2xl);
     margin-bottom: var(--space-lg);
     padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
 
   .prose :global(h2:first-child) {
@@ -386,7 +459,7 @@ const isDev = import.meta.env.DEV;
 
   @media (max-width: 639px) {
     .container {
-      padding: var(--space-2xl) var(--space-md);
+      padding: 5.5rem var(--space-md) var(--space-2xl);
     }
 
     .prose {

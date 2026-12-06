@@ -4,97 +4,75 @@ export const CHUNK_ID = 'sec02:c2' as const;
 export const CHUNK_URL = import.meta.url;
 
 export function mount(ctx: ChunkMountContext): ChunkInstance {
-  const { sectionEl, stageEl, choreo } = ctx;
-
-  const metaEl = stageEl.querySelector<HTMLElement>('[data-stack-meta]');
-  const originalMeta = metaEl?.textContent ?? '4 core domains · hover project tags to trace';
-
-  const filterBar = stageEl.querySelector<HTMLElement>('[data-filter-bar]');
-  const filterBtns = Array.from(stageEl.querySelectorAll<HTMLElement>('[data-filter-value]'));
-  const groups = Array.from(sectionEl.querySelectorAll<HTMLElement>('.stack-group[data-stack-domain]'));
+  const { sectionEl } = ctx;
+  const items = Array.from(sectionEl.querySelectorAll<HTMLElement>('[data-timeline-item]'));
+  const telemetryEl = sectionEl.querySelector<HTMLElement>('[data-work-telemetry]');
+  const defaultReadout = telemetryEl?.textContent ?? 'ACTIVE :: PROJECTS';
   const cleanups: Array<() => void> = [];
+  let pulseTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const applyFilter = (val: string, activeBtn?: HTMLElement) => {
-    filterBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.filterValue === val ? 'true' : 'false');
+  const setActiveItem = (activeItem: HTMLElement | null) => {
+    items.forEach((item) => {
+      item.toggleAttribute('data-node-active', item === activeItem);
     });
-    if (filterBar && activeBtn) {
-      choreo.syncSlidingPill(filterBar, activeBtn);
+    if (telemetryEl) {
+      telemetryEl.textContent = activeItem
+        ? `NODE :: ${(activeItem.dataset.nodeLabel || 'TIMELINE').toUpperCase()}`
+        : defaultReadout;
     }
+  };
 
-    let visibleItems = 0;
-    groups.forEach((g) => {
-      const domain = g.dataset.stackDomain || '';
-      const show = val === 'all' || domain === val;
-      g.hidden = !show;
-      if (show) {
-        visibleItems += g.querySelectorAll('li').length;
+  items.forEach((item) => {
+    const onEnter = () => setActiveItem(item);
+    const onLeave = () => setActiveItem(null);
+    const onFocusOut = (e: FocusEvent) => {
+      if (!item.contains(e.relatedTarget as Node | null)) {
+        setActiveItem(null);
       }
-    });
-
-    choreo.crossFadeText(
-      metaEl,
-      val === 'all' ? originalMeta : `${val} · ${visibleItems} technologies`
-    );
-  };
-
-  if (filterBar && filterBtns.length > 0) {
-    const initialActive =
-      filterBtns.find((b) => b.getAttribute('aria-pressed') === 'true') ?? filterBtns[0];
-    requestAnimationFrame(() => choreo.syncSlidingPill(filterBar, initialActive));
-
-    filterBtns.forEach((btn) => {
-      const onClick = () => applyFilter(btn.dataset.filterValue || 'all', btn);
-      btn.addEventListener('click', onClick);
-      cleanups.push(() => btn.removeEventListener('click', onClick));
-    });
-
-    const onResize = () => {
-      const current = filterBtns.find((b) => b.getAttribute('aria-pressed') === 'true');
-      if (current) choreo.syncSlidingPill(filterBar, current);
     };
-    window.addEventListener('resize', onResize, { passive: true });
-    cleanups.push(() => window.removeEventListener('resize', onResize));
-  }
 
-  // Cross-project tracer when hovering stack badges
-  const refLinks = Array.from(sectionEl.querySelectorAll<HTMLAnchorElement>('[data-project-ref]'));
-  const stackItems = Array.from(sectionEl.querySelectorAll<HTMLElement>('[data-stack-item]'));
+    item.addEventListener('pointerenter', onEnter);
+    item.addEventListener('pointerleave', onLeave);
+    item.addEventListener('focusin', onEnter);
+    item.addEventListener('focusout', onFocusOut);
 
-  const highlightSlug = (slug: string | null) => {
-    stackItems.forEach((li) => {
-      const used = (li.dataset.usedIn || '').split(',').filter(Boolean);
-      li.classList.toggle('is-ref-highlighted', Boolean(slug && used.includes(slug)));
-    });
-    refLinks.forEach((a) => {
-      a.classList.toggle('is-ref-active', Boolean(slug && a.dataset.projectRef === slug));
-    });
-    choreo.crossFadeText(metaEl, slug ? `tracing -> #project-${slug}` : originalMeta);
-  };
-
-  refLinks.forEach((link) => {
-    const slug = link.dataset.projectRef || '';
-    const onEnter = () => highlightSlug(slug);
-    const onLeave = () => highlightSlug(null);
-    link.addEventListener('pointerenter', onEnter);
-    link.addEventListener('pointerleave', onLeave);
     cleanups.push(() => {
-      link.removeEventListener('pointerenter', onEnter);
-      link.removeEventListener('pointerleave', onLeave);
+      item.removeEventListener('pointerenter', onEnter);
+      item.removeEventListener('pointerleave', onLeave);
+      item.removeEventListener('focusin', onEnter);
+      item.removeEventListener('focusout', onFocusOut);
     });
   });
+
+  const onFocusProject = (e: Event) => {
+    const slug = (e as CustomEvent<{ slug?: string }>).detail?.slug;
+    if (!slug) return;
+    const card = document.getElementById(`project-${slug}`);
+    if (!card) return;
+
+    document.querySelectorAll('[data-card-targeted="true"]').forEach((el) => {
+      el.removeAttribute('data-card-targeted');
+    });
+    card.setAttribute('data-card-targeted', 'true');
+    if (pulseTimer !== null) clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(() => {
+      card.removeAttribute('data-card-targeted');
+    }, 1600);
+  };
+  window.addEventListener('work:focus-project', onFocusProject);
 
   return {
     play: () => {},
     pause: () => {},
     destroy: () => {
+      window.removeEventListener('work:focus-project', onFocusProject);
+      if (pulseTimer !== null) clearTimeout(pulseTimer);
       cleanups.forEach((fn) => fn());
-      groups.forEach((g) => {
-        g.hidden = false;
+      setActiveItem(null);
+      document.querySelectorAll('[data-card-targeted="true"]').forEach((el) => {
+        el.removeAttribute('data-card-targeted');
       });
-      highlightSlug(null);
-      if (filterBar) filterBar.removeAttribute('data-slider-ready');
-      if (metaEl) metaEl.textContent = originalMeta;
+      if (telemetryEl) telemetryEl.textContent = defaultReadout;
     },
   };
 }

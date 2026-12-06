@@ -41,6 +41,7 @@ TODO(owner): This note would expand on the grid-based data collection strategy f
 ## Code Examples
 
 TODO(owner): Include sanitized code snippets showing:
+
 - Grid generation logic
 - API querying within a grid cell
 - Duplicate detection algorithm

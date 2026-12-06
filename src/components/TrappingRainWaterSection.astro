@@ -1,0 +1,1308 @@
+---
+import { DEFAULT_HEIGHTS, PYTHON_REFERENCE_CODE } from '../lib/trapping-rain-water/algorithm';
+
+const defaultValue = DEFAULT_HEIGHTS.join(', ');
+const pythonLines = PYTHON_REFERENCE_CODE.split('\n');
+---
+
+<section id="algorithm" class="trw-section" aria-labelledby="trw-heading">
+  <div class="container">
+    <!-- 1 & 2. Problem Introduction & Clean Performance Summary -->
+    <header class="trw-masthead">
+      <div class="trw-intro">
+        <span class="sec-eyebrow">Algorithm Showcase · LeetCode #42</span>
+        <h2 id="trw-heading" class="sec-heading">
+          Trapping Rain Water
+        </h2>
+        <p class="trw-lead">
+          Interactive visualization of my custom two-pointer solution to Trapping Rain Water (Hard).
+          Enter your own elevation array or step through how boundary snapshots accumulate trapped
+          water.
+        </p>
+      </div>
+
+      <aside
+        class="trw-summary-strip"
+        aria-label="Problem metadata and recorded LeetCode submission"
+      >
+        <div class="trw-spec-line">
+          <span class="trw-spec-pill">Hard</span>
+          <span class="trw-spec-item">Custom Two Pointers</span>
+          <span class="trw-spec-dot" aria-hidden="true">
+            ·
+          </span>
+          <span class="trw-spec-item">
+            <code>O(n)</code> Time
+          </span>
+          <span class="trw-spec-dot" aria-hidden="true">
+            ·
+          </span>
+          <span class="trw-spec-item">
+            <code>O(1)</code> Auxiliary Space
+          </span>
+        </div>
+
+        <div class="trw-perf-line">
+          <span class="trw-perf-caption">Recorded LeetCode Submission (Python):</span>
+          <span class="trw-perf-stat">
+            Runtime <strong>7 ms</strong> <em>(Beats 84.97%)</em>
+          </span>
+        </div>
+      </aside>
+    </header>
+
+    <!-- Main Interactive Showcase -->
+    <div class="trw-showcase" data-trw-root>
+      <!-- 3. Compact Input & Bar Editing Toolbar -->
+      <div class="trw-toolbar">
+        <div class="trw-toolbar-head">
+          <label for="trw-array-input" class="trw-input-label">
+            Elevation array (2–20 bars, heights 0–10)
+          </label>
+          <span class="trw-count-badge" data-trw-count>
+            {DEFAULT_HEIGHTS.length} / 20 bars
+          </span>
+        </div>
+
+        <div class="trw-input-row">
+          <input
+            id="trw-array-input"
+            type="text"
+            class="trw-text-input"
+            value={defaultValue}
+            placeholder="0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1"
+            spellcheck="false"
+            autocomplete="off"
+            data-trw-array-input
+          />
+          <div class="trw-input-actions">
+            <button type="button" class="trw-btn trw-btn--primary" data-trw-apply>
+              Apply
+            </button>
+            <button type="button" class="trw-btn trw-btn--secondary" data-trw-reset-array>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="trw-presets-row" role="group" aria-label="Quick elevation presets">
+          <span class="trw-presets-label">Presets:</span>
+          <button
+            type="button"
+            class="trw-preset-btn is-active"
+            data-trw-preset="0,1,0,2,1,0,1,3,2,1,2,1"
+          >
+            Default
+          </button>
+          <button type="button" class="trw-preset-btn" data-trw-preset="4,2,0,3,2,5">
+            Deep Valley
+          </button>
+          <button type="button" class="trw-preset-btn" data-trw-preset="0,1,2,3,4,3,2,1">
+            No Trap
+          </button>
+        </div>
+
+        <div class="trw-bars-editor">
+          <div class="trw-chips-list" data-trw-chips aria-label="Individual elevation bars"></div>
+          <div class="trw-add-group">
+            <label for="trw-add-input" class="sr-only">
+              New bar height (0 to 10)
+            </label>
+            <input
+              id="trw-add-input"
+              type="number"
+              min="0"
+              max="10"
+              step="1"
+              inputmode="numeric"
+              placeholder="0–10"
+              class="trw-add-input"
+              data-trw-add-input
+            />
+            <button type="button" class="trw-btn trw-btn--small" data-trw-add-btn>
+              + Add
+            </button>
+          </div>
+        </div>
+
+        <p class="trw-error-msg" data-trw-error role="alert" hidden></p>
+      </div>
+
+      <!-- 4. Dominant Elevation & Water Visualization -->
+      <div class="trw-stage" data-trw-chart>
+        <div class="trw-chart-scroll">
+          <div class="trw-chart-viewport">
+            <div class="trw-grid-layer" data-trw-grid aria-hidden="true"></div>
+            <div class="trw-guide-layer" aria-hidden="true">
+              <div class="trw-guide-line" data-trw-guide hidden>
+                <span class="trw-guide-label" data-trw-guide-label></span>
+              </div>
+            </div>
+            <div class="trw-bars-row" data-trw-bars></div>
+          </div>
+        </div>
+
+        <div class="trw-legend">
+          <span class="trw-legend-item">
+            <span class="trw-swatch trw-swatch--bar" aria-hidden="true"></span>
+            Elevation
+          </span>
+          <span class="trw-legend-item">
+            <span class="trw-swatch trw-swatch--water" aria-hidden="true"></span>
+            Trapped Water
+          </span>
+          <span class="trw-legend-item">
+            <span class="trw-swatch trw-swatch--boundary" aria-hidden="true"></span>
+            Boundary Snapshot (maxl/maxr)
+          </span>
+          <span class="trw-legend-item">
+            <span class="trw-swatch trw-swatch--active" aria-hidden="true"></span>
+            Active Index
+          </span>
+        </div>
+      </div>
+
+      <!-- 5. Playback Controls -->
+      <div class="trw-controls-bar">
+        <div class="trw-playback-group" role="group" aria-label="Animation playback controls">
+          <button type="button" class="trw-btn trw-btn--primary" data-trw-play>
+            Play
+          </button>
+          <button type="button" class="trw-btn trw-btn--secondary" data-trw-pause disabled>
+            Pause
+          </button>
+          <button type="button" class="trw-btn trw-btn--secondary" data-trw-prev disabled>
+            Previous
+          </button>
+          <button type="button" class="trw-btn trw-btn--secondary" data-trw-next>
+            Next
+          </button>
+          <button type="button" class="trw-btn trw-btn--secondary" data-trw-reset-run disabled>
+            Reset
+          </button>
+        </div>
+
+        <div class="trw-speed-group" role="group" aria-label="Animation speed">
+          <span class="trw-speed-label">Speed</span>
+          <button type="button" class="trw-speed-btn" data-trw-speed="0.5" aria-pressed="false">
+            0.5×
+          </button>
+          <button
+            type="button"
+            class="trw-speed-btn is-active"
+            data-trw-speed="1"
+            aria-pressed="true"
+          >
+            1×
+          </button>
+          <button type="button" class="trw-speed-btn" data-trw-speed="2" aria-pressed="false">
+            2×
+          </button>
+          <button type="button" class="trw-speed-btn" data-trw-speed="4" aria-pressed="false">
+            4×
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. Scannable State Strip, Step Explanation & Final Result -->
+      <div class="trw-readout-panel">
+        <div class="trw-telemetry-bar" aria-live="polite">
+          <div class="trw-stat">
+            <span class="trw-stat-key">Step</span>
+            <strong class="trw-stat-val" data-trw-stat="step">
+              1 / 1
+            </strong>
+          </div>
+          <div class="trw-stat">
+            <span class="trw-stat-key">l</span>
+            <strong class="trw-stat-val" data-trw-stat="l">
+              0
+            </strong>
+          </div>
+          <div class="trw-stat">
+            <span class="trw-stat-key">r</span>
+            <strong class="trw-stat-val" data-trw-stat="r">
+              {DEFAULT_HEIGHTS.length - 1}
+            </strong>
+          </div>
+          <div class="trw-stat">
+            <span class="trw-stat-key">maxl</span>
+            <strong class="trw-stat-val" data-trw-stat="maxl">
+              —
+            </strong>
+          </div>
+          <div class="trw-stat">
+            <span class="trw-stat-key">maxr</span>
+            <strong class="trw-stat-val" data-trw-stat="maxr">
+              —
+            </strong>
+          </div>
+          <div class="trw-stat">
+            <span class="trw-stat-key">delta (beda)</span>
+            <strong class="trw-stat-val" data-trw-stat="beda">
+              —
+            </strong>
+          </div>
+          <div class="trw-stat trw-stat--water">
+            <span class="trw-stat-key">water</span>
+            <strong class="trw-stat-val" data-trw-stat="water">
+              0
+            </strong>
+          </div>
+        </div>
+
+        <div class="trw-feedback-grid">
+          <div class="trw-trace-box" aria-live="polite">
+            <span class="trw-phase-badge" data-trw-phase data-phase="init">
+              INIT
+            </span>
+            <p class="trw-trace-text" data-trw-trace>
+              Initialize water = 0, l = 0, r = {DEFAULT_HEIGHTS.length - 1}.
+            </p>
+          </div>
+
+          <div class="trw-final-box" data-trw-final data-complete="false" aria-live="polite">
+            <strong class="trw-final-value" data-trw-final-value>
+              Accumulated So Far: 0 Units
+            </strong>
+            <p class="trw-final-explain" data-trw-final-explain>
+              Step through or play the algorithm to observe progressive water accumulation.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Secondary Collapsible Python Reference -->
+      <details class="trw-code-details">
+        <summary class="trw-code-summary">
+          <span>
+            View Original Python Solution (<code>Solution.trap</code>)
+          </span>
+          <span class="trw-code-hint">Click to expand · highlights active lines</span>
+        </summary>
+        <div class="trw-code-wrap">
+          <pre class="trw-code-pre"><code>{
+            pythonLines.map((lineText, idx) => (
+              <span class="trw-code-line" data-trw-code-line={idx + 1} data-active="false">
+                <span class="trw-line-num" aria-hidden="true">{String(idx + 1).padStart(2, ' ')}</span>
+                <span class="trw-line-src">{lineText || ' '}</span>
+              </span>
+            ))
+          }</code></pre>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountTrappingRainWater } from '../lib/trapping-rain-water/controller';
+
+  const rootEl = document.querySelector<HTMLElement>('[data-trw-root]');
+  if (rootEl) {
+    mountTrappingRainWater(rootEl);
+  }
+</script>
+
+<style>
+  .trw-section {
+    position: relative;
+    border-top: 1px solid var(--color-border-subtle);
+    padding: 6rem 0;
+    background: var(--color-bg-alt);
+    scroll-margin-top: 5rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: var(--width-content);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sec-eyebrow {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .sec-heading {
+    margin-bottom: 0.9rem;
+  }
+
+  /* 1 & 2. Masthead & Clean Performance Summary */
+  .trw-masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .trw-lead {
+    font-size: 1rem;
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-prose);
+    max-width: 60ch;
+  }
+
+  .trw-summary-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.95rem 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  @media (min-width: 960px) {
+    .trw-summary-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+  }
+
+  .trw-spec-line,
+  .trw-perf-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: var(--color-text-prose);
+  }
+
+  .trw-spec-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.16rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-dark);
+    color: #ffffff;
+  }
+
+  .trw-spec-item {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .trw-spec-dot {
+    color: var(--color-text-subtle);
+  }
+
+  .trw-perf-caption {
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .trw-perf-stat strong {
+    color: var(--color-text);
+  }
+
+  .trw-perf-stat em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  /* Unified Showcase Card */
+  .trw-showcase {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  /* 3. Compact Input Toolbar */
+  .trw-toolbar {
+    padding: 1.25rem 1.5rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .trw-toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .trw-input-label {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .trw-count-badge {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trw-input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 640px) {
+    .trw-input-row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .trw-text-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.9rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    color: var(--color-text);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .trw-text-input:focus {
+    background: var(--color-surface);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+
+  .trw-text-input[aria-invalid='true'] {
+    border-color: #b91c1c;
+    background: #fef2f2;
+  }
+
+  .trw-input-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .trw-presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .trw-presets-label {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-right: 0.15rem;
+  }
+
+  .trw-preset-btn {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.24rem 0.64rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-prose);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .trw-preset-btn:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .trw-preset-btn.is-active {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+    color: var(--color-accent);
+  }
+
+  .trw-bars-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .trw-chips-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.trw-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.16rem 0.32rem 0.16rem 0.5rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-text-prose);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.trw-chip-remove) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  :global(.trw-chip-remove:hover:not(:disabled)) {
+    background: var(--color-accent);
+    color: #ffffff;
+  }
+
+  :global(.trw-chip-remove:disabled) {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .trw-add-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .trw-add-input {
+    width: 4.4rem;
+    padding: 0.38rem 0.55rem;
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-text);
+  }
+
+  .trw-error-msg {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-md);
+    padding: 0.48rem 0.75rem;
+  }
+
+  /* Buttons */
+  .trw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.56rem 1.08rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast),
+      border-color var(--transition-fast),
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .trw-btn--small {
+    padding: 0.38rem 0.76rem;
+    font-size: 0.78rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .trw-btn--primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .trw-btn--primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    box-shadow: var(--shadow-btn-hover);
+  }
+
+  .trw-btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .trw-btn--secondary:hover:not(:disabled),
+  .trw-btn--small:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-subtle);
+  }
+
+  .trw-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .trw-btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  .trw-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* 4. Large, Breathable Elevation & Water Stage */
+  .trw-stage {
+    background: #fcfdff;
+    padding: 1.5rem 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .trw-stage {
+      padding: 2rem 1.75rem 1.35rem;
+    }
+  }
+
+  .trw-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1.55rem 0.35rem 0.25rem 2.25rem;
+  }
+
+  .trw-chart-viewport {
+    position: relative;
+    height: 330px;
+    padding-bottom: 3.35rem;
+    min-width: calc(var(--trw-bar-count, 12) * 38px);
+  }
+
+  @media (min-width: 768px) {
+    .trw-chart-viewport {
+      height: 420px;
+      min-width: 100%;
+    }
+  }
+
+  .trw-grid-layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 3.35rem;
+    pointer-events: none;
+  }
+
+  :global(.trw-grid-line) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  :global(.trw-grid-line:last-child) {
+    border-top: 1.5px solid var(--color-text);
+  }
+
+  :global(.trw-grid-label) {
+    position: absolute;
+    left: -1.85rem;
+    top: -0.55em;
+    width: 1.35rem;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trw-guide-layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 3.35rem;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .trw-guide-line {
+    position: absolute;
+    height: 0;
+    border-top: 2px dashed var(--color-accent);
+    transition:
+      left 180ms ease,
+      width 180ms ease,
+      bottom 180ms ease;
+  }
+
+  .trw-guide-label {
+    position: absolute;
+    right: 0;
+    top: -1.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: #ffffff;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .trw-bars-row {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: stretch;
+    gap: clamp(4px, 0.85vw, 12px);
+    height: 100%;
+    width: 100%;
+  }
+
+  :global(.trw-col) {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: calc(100% + 3.35rem);
+  }
+
+  :global(.trw-col-plot) {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  :global(.trw-stack) {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  :global(.trw-bar) {
+    position: relative;
+    width: 100%;
+    background: #334155;
+    border: 1px solid #0f172a;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    transition:
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  :global(.trw-col.is-boundary-snapshot .trw-bar) {
+    background: #0f172a;
+    box-shadow: inset 0 2.5px 0 0 #f59e0b;
+  }
+
+  :global(.trw-col.is-active-target .trw-bar) {
+    background: #1e293b;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  :global(.trw-col.is-meet-point .trw-bar) {
+    background: #0f172a;
+  }
+
+  :global(.trw-bar-height) {
+    font-family: var(--font-mono);
+    font-size: clamp(0.6rem, 1.1vw, 0.76rem);
+    font-weight: 700;
+    color: #f8fafc;
+    padding-top: 0.28rem;
+    line-height: 1;
+    user-select: none;
+  }
+
+  :global(.trw-water-fill) {
+    width: 100%;
+    background-color: #3b82f6;
+    background-image:
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.32) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(96, 165, 250, 0.88) 0%, rgba(37, 99, 235, 0.96) 100%);
+    border-left: 1px solid #1d4ed8;
+    border-right: 1px solid #1d4ed8;
+    border-top: 2px solid #1d4ed8;
+    border-radius: 4px 4px 0 0;
+    transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(.trw-water-fill[style*='height: 0%']) {
+    border: none;
+  }
+
+  :global(.trw-col.is-active-target.has-water .trw-water-fill) {
+    background-color: #2563eb;
+  }
+
+  :global(.trw-beda-badge) {
+    position: relative;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.12rem 0.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: #ffffff;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs);
+    z-index: 8;
+  }
+
+  :global(.trw-col-footer) {
+    height: 3.35rem;
+    padding-top: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.24rem;
+  }
+
+  :global(.trw-col-index) {
+    font-family: var(--font-mono);
+    font-size: clamp(0.6rem, 1vw, 0.74rem);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.trw-col.is-active-target .trw-col-index) {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  :global(.trw-col-pointers) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    min-height: 18px;
+  }
+
+  :global(.trw-ptr-pill) {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0.18rem 0.38rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-text);
+  }
+
+  :global(.trw-ptr-pill--l) {
+    background: var(--color-text);
+    color: #ffffff;
+  }
+
+  :global(.trw-ptr-pill--r) {
+    background: #ffffff;
+    color: var(--color-text);
+  }
+
+  :global(.trw-ptr-pill--maxl),
+  :global(.trw-ptr-pill--maxr) {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #d97706;
+  }
+
+  .trw-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.35rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--color-border-subtle);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+  }
+
+  .trw-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .trw-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--color-text);
+    display: inline-block;
+  }
+
+  .trw-swatch--bar {
+    background: #334155;
+  }
+
+  .trw-swatch--water {
+    background: #3b82f6;
+    border-color: var(--color-accent);
+  }
+
+  .trw-swatch--boundary {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+
+  .trw-swatch--active {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* 5. Playback Controls Bar */
+  .trw-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.95rem 1.5rem;
+    border-top: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+  }
+
+  .trw-playback-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .trw-speed-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.24rem 0.45rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface-subtle);
+  }
+
+  .trw-speed-label {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin: 0 0.3rem;
+  }
+
+  .trw-speed-btn {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.26rem 0.56rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-prose);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .trw-speed-btn:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  .trw-speed-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .trw-speed-btn.is-active {
+    background: var(--color-accent);
+    color: #ffffff;
+    border-color: var(--color-accent);
+  }
+
+  /* 6. Scannable State Strip & Explanation */
+  .trw-readout-panel {
+    padding: 1.25rem 1.5rem;
+    background: var(--color-surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .trw-telemetry-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trw-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.55rem 0.75rem;
+    border-right: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .trw-stat--water {
+    background: var(--color-accent-soft);
+  }
+
+  .trw-stat-key {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .trw-stat--water .trw-stat-key {
+    color: var(--color-accent);
+  }
+
+  .trw-stat-val {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .trw-stat--water .trw-stat-val {
+    color: var(--color-accent);
+  }
+
+  .trw-feedback-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 900px) {
+    .trw-feedback-grid {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+
+  .trw-trace-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.48rem;
+    padding: 0.95rem 1.1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+  }
+
+  .trw-phase-badge {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-dark);
+    color: #ffffff;
+  }
+
+  .trw-phase-badge[data-phase='inner-trap'] {
+    background: var(--color-accent);
+  }
+
+  .trw-trace-text {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+
+  .trw-final-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.95rem 1.1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .trw-final-box[data-complete='true'] {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    box-shadow: inset 3px 0 0 0 var(--color-accent);
+  }
+
+  .trw-final-value {
+    font-family: var(--font-sans);
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+  }
+
+  .trw-final-box[data-complete='true'] .trw-final-value {
+    color: var(--color-accent-hover);
+  }
+
+  .trw-final-explain {
+    font-size: 0.86rem;
+    line-height: 1.52;
+    color: var(--color-text-prose);
+  }
+
+  /* 7. Collapsible Python Implementation */
+  .trw-code-details {
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+  }
+
+  .trw-code-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-text-prose);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--transition-fast);
+  }
+
+  .trw-code-summary:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-text);
+  }
+
+  .trw-code-hint {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .trw-code-wrap {
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+  }
+
+  .trw-code-pre {
+    margin: 0;
+    padding: 0.9rem 0;
+    border: none;
+    border-radius: 0;
+    background: var(--color-surface);
+    font-size: 0.8rem;
+    line-height: 1.58;
+    white-space: normal;
+    overflow-x: auto;
+  }
+
+  .trw-code-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 0.06rem 1.5rem;
+    border-left: 3px solid transparent;
+  }
+
+  .trw-code-line[data-active='true'] {
+    background: var(--color-accent-soft);
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .trw-line-num {
+    color: var(--color-text-subtle);
+    white-space: pre;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .trw-code-line[data-active='true'] .trw-line-num {
+    color: var(--color-accent);
+  }
+
+  .trw-line-src {
+    color: var(--color-text);
+    white-space: pre;
+  }
+</style>

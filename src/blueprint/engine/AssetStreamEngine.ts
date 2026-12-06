@@ -21,11 +21,9 @@ const CHUNK_LOADERS: Record<ChunkKey, ChunkLoader> = {
   'sec02:c2': () => import('../chunks/bp-sec02-c2'),
   'sec03:c1': () => import('../chunks/bp-sec03-c1'),
   'sec03:c2': () => import('../chunks/bp-sec03-c2'),
-  'sec04:c1': () => import('../chunks/bp-sec04-c1'),
-  'sec04:c2': () => import('../chunks/bp-sec04-c2'),
 };
 
-const ALL_SECTIONS: SectionId[] = ['sec00', 'sec01', 'sec02', 'sec03', 'sec04'];
+const ALL_SECTIONS: SectionId[] = ['sec00', 'sec01', 'sec02', 'sec03'];
 
 interface NetworkInfoLike {
   saveData?: boolean;

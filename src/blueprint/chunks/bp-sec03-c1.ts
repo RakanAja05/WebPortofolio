@@ -1,108 +1,195 @@
 import type { ChunkInstance, ChunkMountContext } from '../engine/types';
+import { SITE } from '../../data/site';
 
 export const CHUNK_ID = 'sec03:c1' as const;
 export const CHUNK_URL = import.meta.url;
 
-const MONTHS_25 = [
-  'NOV 2024',
-  'DEC 2024',
-  'JAN 2025',
-  'FEB 2025',
-  'MAR 2025',
-  'APR 2025',
-  'MAY 2025',
-  'JUN 2025',
-  'JUL 2025',
-  'AUG 2025',
-  'SEP 2025',
-  'OCT 2025',
-  'NOV 2025',
-  'DEC 2025',
-  'JAN 2026',
-  'FEB 2026',
-  'MAR 2026',
-  'APR 2026',
-  'MAY 2026',
-  'JUN 2026',
-  'JUL 2026',
-  'AUG 2026',
-  'SEP 2026',
-  'OCT 2026',
-  'HEAD · NOV 26',
-] as const;
+const CONTACT_ENDPOINT =
+  (import.meta.env.PUBLIC_CONTACT_ENDPOINT as string | undefined)?.trim() || '';
 
 export function mount(ctx: ChunkMountContext): ChunkInstance {
-  const { stageEl, choreo, reducedMotion } = ctx;
-  const stickyMeta = stageEl.querySelector<HTMLElement>('[data-sticky-meta]');
-  const defaultMeta = '2 orgs · 3 roles';
+  const { sectionEl } = ctx;
+  const form = sectionEl.querySelector<HTMLFormElement>('[data-contact-form]');
+  const statusEl = sectionEl.querySelector<HTMLElement>('[data-form-status]');
+  const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const nameInput = form?.querySelector<HTMLInputElement>('input[name="name"]');
+  const subjectInput = form?.querySelector<HTMLInputElement>('input[name="subject"]');
+  const bodyInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
+  const copyEmailBtn = sectionEl.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const copyMsgBtn = sectionEl.querySelector<HTMLButtonElement>('[data-copy-message]');
 
-  const formatTimelinePill = (p: number): string => {
-    const idx = Math.min(MONTHS_25.length - 1, Math.round(p * (MONTHS_25.length - 1)));
-    return MONTHS_25[idx];
+  const originalEmailLabel = copyEmailBtn?.textContent?.trim() ?? 'Copy';
+  const originalMsgLabel = copyMsgBtn?.textContent?.trim() ?? 'Copy Message';
+  const originalSubmitLabel = submitBtn?.textContent?.trim() ?? 'Open in Email App';
+  let emailTimer: ReturnType<typeof setTimeout> | null = null;
+  let msgTimer: ReturnType<typeof setTimeout> | null = null;
+  let submitting = false;
+
+  const onCopyEmail = async () => {
+    if (!copyEmailBtn) return;
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      copyEmailBtn.textContent = 'Copied ✓';
+    } catch {
+      copyEmailBtn.textContent = SITE.email;
+    }
+    if (emailTimer !== null) clearTimeout(emailTimer);
+    emailTimer = setTimeout(() => {
+      copyEmailBtn.textContent = originalEmailLabel;
+    }, 1800);
   };
 
-  const getScrollPhaseMeta = (p: number): string => {
-    if (p < 0.02) return defaultMeta;
-    if (p < 0.44) return 'KOMATIK UGM · Junior Staff';
-    if (p < 0.56) return 'GDGoC Backend + KOMATIK';
-    if (p < 0.68) return 'KOMATIK Vice Head + GDGoC';
-    return 'CURRENT · KOMATIK Vice Head';
+  const onCopyMessage = async () => {
+    if (!copyMsgBtn) return;
+    const name = nameInput?.value.trim() || '';
+    const subject = subjectInput?.value.trim() || `Internship Inquiry (${SITE.internshipWindow})`;
+    const body = bodyInput?.value.trim() || '';
+
+    const payload = body
+      ? `To: ${SITE.email}\nSubject: ${subject}\nFrom: ${name || 'Sender'}\n\n${body}`
+      : SITE.email;
+
+    try {
+      await navigator.clipboard.writeText(payload);
+      copyMsgBtn.textContent = 'Copied ✓';
+      if (statusEl) {
+        statusEl.textContent = body
+          ? 'Message copied to clipboard.'
+          : 'Email address copied to clipboard.';
+      }
+    } catch {
+      if (statusEl) statusEl.textContent = `Send directly to ${SITE.email}`;
+    }
+
+    if (msgTimer !== null) clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => {
+      copyMsgBtn.textContent = originalMsgLabel;
+    }, 2000);
   };
 
-  let lastMetaLabel = defaultMeta;
+  copyEmailBtn?.addEventListener('click', onCopyEmail);
+  copyMsgBtn?.addEventListener('click', onCopyMessage);
 
-  const syncScrollMeta = (p: number) => {
-    const nextLabel = getScrollPhaseMeta(p);
-    if (nextLabel !== lastMetaLabel) {
-      lastMetaLabel = nextLabel;
-      choreo.crossFadeText(stickyMeta, nextLabel);
+  if (!form || !nameInput || !subjectInput || !bodyInput) {
+    return {
+      play: () => {},
+      pause: () => {},
+      destroy: () => {
+        if (emailTimer !== null) clearTimeout(emailTimer);
+        if (msgTimer !== null) clearTimeout(msgTimer);
+        copyEmailBtn?.removeEventListener('click', onCopyEmail);
+        copyMsgBtn?.removeEventListener('click', onCopyMessage);
+      },
+    };
+  }
+
+  const fields = [nameInput, subjectInput, bodyInput];
+
+  const onSubmit = async (e: Event) => {
+    e.preventDefault();
+    if (submitting) return;
+
+    let valid = true;
+
+    fields.forEach((field) => {
+      const ok = field.value.trim().length > 0;
+      field.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (!ok) valid = false;
+    });
+
+    if (!valid) {
+      if (statusEl) {
+        statusEl.textContent = 'Please complete Name, Subject, and Message.';
+      }
+      return;
+    }
+
+    const name = nameInput.value.trim();
+    const subject = subjectInput.value.trim();
+    const body = bodyInput.value.trim();
+
+    if (CONTACT_ENDPOINT) {
+      submitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Sending message...';
+      }
+
+      try {
+        const res = await fetch(CONTACT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({ name, subject, message: body }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        form.reset();
+        fields.forEach((f) => f.removeAttribute('aria-invalid'));
+        if (statusEl) {
+          statusEl.textContent = 'Message sent successfully. Thank you for reaching out!';
+        }
+      } catch {
+        if (statusEl) {
+          statusEl.textContent = `Could not send automatically. Use "Copy Message" or email ${SITE.email} directly.`;
+        }
+      } finally {
+        submitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalSubmitLabel;
+        }
+      }
+      return;
+    }
+
+    const fullBody = `${body}\n\n— ${name}`;
+    const mailtoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
+
+    if (statusEl) {
+      statusEl.textContent = `Opening email client for "${subject}"...`;
+    }
+    window.location.href = mailtoHref;
+  };
+
+  const clearInvalid = (e: Event) => {
+    const target = e.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+    if (target.value.trim().length > 0) {
+      target.removeAttribute('aria-invalid');
     }
   };
 
-  if (reducedMotion) {
-    choreo.applyStandardTrackScrub(stageEl, 1, 0, formatTimelinePill);
-    syncScrollMeta(1);
-  }
-
-  let currentP = 0;
-  let currentK = 0;
-
-  const driver = choreo.createScrollDriver({
-    reducedMotion,
-    onTick: (dt: number) => {
-      const { progress: targetP, k: targetK } = choreo.computeRunwayProgress(stageEl);
-      const diffP = Math.abs(targetP - currentP);
-      const diffK = Math.abs(targetK - currentK);
-
-      if (diffP < 0.0005 && diffK < 0.0005) {
-        currentP = targetP;
-        currentK = targetK;
-        choreo.applyStandardTrackScrub(stageEl, currentP, currentK, formatTimelinePill);
-        syncScrollMeta(currentP);
-        return false; // Zero CPU once settled
-      }
-
-      const factor = Math.min(1, dt * 14);
-      currentP = choreo.lerp(currentP, targetP, factor);
-      currentK = choreo.lerp(currentK, targetK, factor);
-
-      choreo.applyStandardTrackScrub(stageEl, currentP, currentK, formatTimelinePill);
-      syncScrollMeta(currentP);
-
-      return true;
-    },
-    onDestroy: () => {
-      choreo.resetStandardTrack(stageEl);
-      lastMetaLabel = defaultMeta;
-      if (stickyMeta) {
-        stickyMeta.textContent = defaultMeta;
-      }
-    },
-  });
+  form.addEventListener('submit', onSubmit);
+  fields.forEach((f) => f.addEventListener('input', clearInvalid));
 
   return {
-    play: () => driver.play(),
-    pause: () => driver.pause(),
-    destroy: () => driver.destroy(),
+    play: () => {},
+    pause: () => {},
+    destroy: () => {
+      if (emailTimer !== null) clearTimeout(emailTimer);
+      if (msgTimer !== null) clearTimeout(msgTimer);
+      copyEmailBtn?.removeEventListener('click', onCopyEmail);
+      copyMsgBtn?.removeEventListener('click', onCopyMessage);
+      if (copyEmailBtn) copyEmailBtn.textContent = originalEmailLabel;
+      if (copyMsgBtn) copyMsgBtn.textContent = originalMsgLabel;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalSubmitLabel;
+      }
+      form.removeEventListener('submit', onSubmit);
+      fields.forEach((f) => {
+        f.removeEventListener('input', clearInvalid);
+        f.removeAttribute('aria-invalid');
+      });
+      if (statusEl) statusEl.textContent = '';
+    },
   };
 }
