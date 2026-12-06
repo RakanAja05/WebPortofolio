@@ -1,44 +1,45 @@
 ---
 title: 'Savelo — Budget-First Travel Planner'
-eyebrow: Backend · May 2026
-timelineDate: 'May 2026'
-summary: '0.02° spatial-grid backend collecting 300+ places with deterministic confidence-score fallbacks for Gemini AI budgets.'
-role: Backend Developer
-duration: May 2026 (~1 month)
-status: Completed (Hackathon Prototype)
-statusGroup: prototype
+eyebrow: Backend · 2026
+timelineDate: 'May–Nov 2026'
+summary: 'Refactored Laravel 13 travel API with 0.02° spatial-grid caching, Cache::lock stampede guards, queued route legs, and 65 Pest tests.'
+role: Backend Engineer
+duration: May–November 2026
+status: Refactored Backend API (65 Pest Tests)
+statusGroup: completed-api
 stack:
-  - Laravel
+  - Laravel 13
+  - PHP 8.3
   - MySQL
-  - Google Places API
+  - Sanctum
+  - Pest
   - Gemini AI
-  - REST API
 highlights:
-  - Laravel
+  - Laravel 13
   - MySQL
-  - Google Places API
-  - Gemini AI
+  - Sanctum
+  - 65 Pest Tests
 repos:
   - label: View Repository
     url: https://github.com/RakanAja05/savelo
 links:
   repo: https://github.com/RakanAja05/savelo
-order: 4
+order: 3
 draft: false
 publishedAt: 2026-05-28
 ---
 
 ## Problem
 
-Budget-conscious travelers spend hours gathering places, checking price expectations, and assembling an itinerary within a fixed spend limit. On the engineering side, querying external mapping APIs per place quickly produces duplicate records and burns quota, while asking an LLM to invent prices or itineraries without bounds risks hallucinated budgets and missing place metadata.
+Budget-conscious travelers spend hours gathering places and assembling itineraries under a fixed spend cap. On the backend, uncoordinated external Google Places calls burn quota under concurrent requests, monolithic service classes resist testing, and unconstrained LLM outputs risk invalid price tiers or unverified check-ins.
 
 ## Technical Decisions
 
-- **0.02° Spatial Grid Collection:** Partitioned target city areas into `0.02°` latitude/longitude cells in **Laravel** + **MySQL**, querying Google Places API (New) with explicit `X-Goog-FieldMask` headers and deduplicating results by unique `place_id` across 300+ places.
-- **Confidence-Scored AI Inference + Deterministic Fallback:** When places lacked Google `priceLevel` metadata, batched place records were sent to **Gemini AI** to infer UMKM status and price tiers along with a **confidence score per place**. Any item below the confidence threshold is rejected by the backend and assigned a deterministic **midpoint fallback** before budget allocation.
-- **Deterministic Budget Allocation:** Itinerary assembly enforces explicit budget ratios (**Hemat 70%**, **Seimbang 85%**, **Experience 100%**) on the server rather than letting the model decide total trip cost unconstrained.
+- **Modular Service Decomposition & Stampede Protection:** Refactored monolithic `PlaceCacheService` and `ItineraryService` into focused collaborators (`GridManager`, `PlaceBatchProcessor`, `PriceTierResolver`, `PromptBuilder`, `BudgetCalculator`, `CheckinManager`). Partitioned cities into `0.02°` spatial-grid cells with 30-day MySQL caching and wrapped fetches in `Cache::lock()` with stale-cache fallback on `LockTimeoutException`.
+- **Confidence-Gated Classification & Budget Variants:** `GeminiBatchParser` rejects price/UMKM predictions below a 70% confidence threshold, falling back to deterministic category-based price tiers (`categoryFallbackTier()`). `PromptBuilder` constructs three budget-bounded variants (`hemat` ≤75%, `seimbang` 50–85%, `experience` 80–100%), paired with server-side `BudgetCalculator` snapshots.
+- **API Hardening, Queued Legs & Check-In Integrity:** Exposed 23 REST endpoints secured with Sanctum and tiered rate limiters, offloaded distance calculations to queued `FetchItineraryLegsJob`, and verified 100m Haversine check-ins inside `DB::transaction`.
 
 ## Outcome & Trade-offs
 
-- **Reliable Hackathon Prototype:** Delivered a working Laravel REST API collecting 300+ points of interest across Indonesian cities with predictable, bounded budget tiers.
-- **Caching Trade-off & Production Readiness Note:** To conserve external API quota during the hackathon, place records were cached in MySQL with a 30-day TTL. For production deployment, persistent storage must be restricted strictly to `place_id` and coordinates to comply with Google Places API data-retention policies.
+- **Verified Refactor:** Covered core caching, itinerary, and check-in flows with 65 Pest tests using `Http::preventStrayRequests()` and SQLite math polyfills so no live external calls leak into CI.
+- **Trade-offs & Compliance Note:** Caching Google Places details in MySQL for 30 days conserved API quota during development, but production deployment must restrict persisted records to `place_id` and coordinates to comply with Google Places retention policies.

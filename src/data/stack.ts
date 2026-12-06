@@ -82,7 +82,7 @@ export const coreSkills: SkillCardItem[] = [
     id: 'sanctum',
     name: 'Sanctum',
     category: 'backend',
-    usedIn: ['pad'],
+    usedIn: ['pad', 'savelo'],
     svg: '<path d="M12 3.5 5.5 6.5v5.2c0 4.2 2.8 7.5 6.5 8.8 3.7-1.3 6.5-4.6 6.5-8.8V6.5L12 3.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="m9.5 12 1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
   },
   {
@@ -110,7 +110,7 @@ export const coreSkills: SkillCardItem[] = [
     id: 'git',
     name: 'Git',
     category: 'tools',
-    usedIn: ['e-ujian-unib', 'iku-rag', 'pad', 'savelo', 'cleansweep'],
+    usedIn: ['e-ujian-unib', 'iku-rag', 'pad', 'savelo'],
     svg: '<circle cx="7" cy="6" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17" cy="9" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 8v8M9 17c4 0 8-2 8-6" stroke="currentColor" stroke-width="1.8" fill="none"/>',
   },
 ];

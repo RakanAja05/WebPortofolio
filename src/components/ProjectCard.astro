@@ -50,34 +50,25 @@ const displayTags = stack.length > 0 ? stack : highlights;
 
 const architecturalFacts: Record<string, string[]> = {
   'e-ujian-unib': [
-    'DB::transaction + lockForUpdate() with partial unique indexes prevents duplicate active exam attempts under concurrent clicks.',
+    'DB::transaction + User::lockForUpdate() with a PostgreSQL partial unique index prevents duplicate active exam attempts.',
     'Sequenced vanilla JS autosave, wall-clock timer, and dual-mode essay grading — verified by 74 PHPUnit feature tests.',
   ],
   'iku-rag': [
-    'Separates server-side Python/FastAPI spreadsheet aggregations from LLM intent & phrasing.',
-    'Connects Dikti/IKU operational sources behind restricted DNS with Next.js + PostgreSQL.',
-  ],
-  cleansweep: [
-    'Sole backend developer in a four-person team for the Monad Blitz Jogja Vol. 2 prototype.',
-    'Implemented backend support for bounty creation, community pool top-ups, and cleanup claims.',
+    'Orchestrated 2-call Next.js /api/chat ↔ FastAPI /v1/answer flow with X-Internal-Token auth, 85s timeout (HTTP 504), and Prisma pg.Pool hardening.',
+    'Isolated spreadsheet fetches in Next.js (IPv4-first + 5m TTL cache) and replaced LLM intent calls with 48-case regex routing on Starlette threadpool.',
   ],
   savelo: [
-    'Built in May 2026 (~1 month), deduplicating 300+ places across 0.02° spatial grid cells.',
-    'Applies confidence-gated midpoint fallbacks on Gemini estimates and 70/85/100% budget tiers.',
+    'Decomposed god services into modular collaborators with 0.02° spatial-grid caching (30d TTL), Cache::lock() stampede guards, and queued FetchItineraryLegsJob.',
+    '23 Sanctum REST endpoints with tiered rate limiters, 100m Haversine DB::transaction check-ins, <70% Gemini confidence fallbacks, and 65 Pest tests.',
   ],
   pad: [
-    'Two-semester sole-backend API (Jul–Dec 2025 & Feb–Jun 2026) with Controller → Service → Model.',
-    'Protects bookings via lockForUpdate() and verifies Xendit webhooks idempotently with OpenAPI YAML.',
+    'Sole-backend Laravel 12 API with 77 routes across 12 domains, Controller → Service → Model + ResponseDTO, CheckRoleMiddleware RBAC, and openapi.yaml.',
+    '5-tier SQL Haversine tutor search with weighted ranking, Sanctum/Google OAuth + queued SHA-256 OTP, and transactional Xendit v2 Invoices with hash_equals webhooks.',
   ],
 };
 
 const facts = architecturalFacts[slug] ?? [];
-const layoutVariant =
-  slug === 'cleansweep'
-    ? 'stacked'
-    : slug === 'iku-rag' || slug === 'pad'
-      ? 'reversed'
-      : 'standard';
+const layoutVariant = slug === 'iku-rag' || slug === 'pad' ? 'reversed' : 'standard';
 ---
 
 <article
@@ -171,7 +162,7 @@ const layoutVariant =
     </div>
 
     <div class="card-visual">
-      <ProjectSchematic slug={slug} layout={layoutVariant === 'stacked' ? 'wide' : 'panel'} />
+      <ProjectSchematic slug={slug} layout="panel" />
     </div>
   </div>
 </article>
@@ -224,12 +215,6 @@ const layoutVariant =
 
     .project-card--reversed .card-visual {
       order: -1;
-    }
-
-    .project-card--stacked .card-layout {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      padding: 1.9rem;
     }
   }
 

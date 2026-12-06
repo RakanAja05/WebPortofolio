@@ -1,23 +1,24 @@
 ---
 title: 'IKU RAG Chatbot & Web Platform — DataIns'
 eyebrow: Backend · 2026
-timelineDate: '2026'
-summary: 'Split-service IKU system: FastAPI RAG chatbot running server-side spreadsheet math + Next.js/PostgreSQL web backend.'
-role: Backend Engineer
-duration: Semester 5 (2026)
+timelineDate: 'Sep–Nov 2026'
+summary: 'Two-call Next.js and FastAPI integration for DataIns IKU RAG: regex intent routing, IPv4-first spreadsheet caching, and Prisma pooling.'
+role: Backend Integration Engineer
+duration: September–November 2026
 status: Development / Internal Prototype
 statusGroup: in-development
 stack:
+  - Next.js
+  - TypeScript
   - FastAPI
   - Python
   - PostgreSQL
-  - REST API
-  - Next.js
+  - Prisma
 highlights:
-  - FastAPI
-  - Python
-  - PostgreSQL
   - Next.js
+  - FastAPI
+  - PostgreSQL
+  - Prisma
 repos:
   - label: FastAPI Chatbot
     url: https://github.com/pbsatr25/iku-rag-chatbot
@@ -30,16 +31,15 @@ publishedAt: 2026-10-01
 
 ## Problem
 
-An operational RAG assistant and web platform at DataIns needed to support Dikti/IKU indicator workflows and answer natural-language questions backed by operational spreadsheets hosted behind restricted network and DNS boundaries. Delegating spreadsheet filtering, grouping, and arithmetic directly to an LLM introduces high token costs, slower response times, and numeric calculation hallucinations.
+DataIns needed to connect its Next.js Dikti/IKU indicator web application with a separate Python FastAPI RAG chatbot service without exposing database or spreadsheet credentials to the AI service, blocking FastAPI's event loop on synchronous LLM calls, or paying LLM latency for deterministic intent routing.
 
 ## Technical Decisions
 
-- **Split Two-Repository Architecture:**
-  - **`iku-rag-chatbot` (FastAPI + Python):** Dedicated RAG chatbot service that directly accesses spreadsheet sources behind the restricted network/DNS boundary and executes all numeric filtering and aggregations on the server instead of inside the LLM.
-  - **`dikti-indicator` (Next.js + PostgreSQL):** Web backend and application for the Dikti/IKU indicator platform.
-- **Role Separation Between Server & LLM:** The LLM is scoped strictly to intent understanding and final response phrasing over pre-computed, deterministic outputs returned by the FastAPI service.
+- **Two-Call Next.js Orchestration (`dikti-indicator`):** Built the `POST /api/chat` gateway verifying active users in PostgreSQL via Prisma, hardening `pg.Pool` settings for cloud Postgres, and orchestrating a two-call flow to FastAPI using `X-Internal-Token` authentication and `AbortSignal.timeout(85_000)` mapped to HTTP 504.
+- **Credential-Isolated Spreadsheet Tooling:** Implemented `spreadsheet-tool.ts` on the Next.js side to prioritize incoming `clientData` and fall back to server-side fetches using `dns.setDefaultResultOrder("ipv4first")` with a 5-minute in-memory TTL cache—keeping spreadsheet and database credentials isolated from the Python service.
+- **FastAPI Integration Wrapper (`iku-rag-chatbot`):** Added sync `def` handlers on `POST /v1/answer` and `GET /health` so blocking RAG and LLM operations run safely on Starlette's threadpool. Replaced LLM intent calls with regex routing (`detect_intent()`, 48-case baseline) returning `action: { type: "fetch_data" }` for data lookups, plus deterministic `extract_blocks()` parsing and LaTeX cleanup.
 
 ## Outcome & Trade-offs
 
-- **Deterministic Calculations & Lower Token Cost:** Shifting arithmetic out of the model eliminates numeric hallucination on spreadsheet queries and keeps prompt payloads compact and fast.
-- **Trade-off:** Adding new spreadsheet metrics or query patterns requires explicit Python aggregation handlers in FastAPI rather than relying purely on ad-hoc prompt interpretation, trading zero-code flexibility for predictable accuracy.
+- **Reliable Cross-Service Boundary:** Decoupled operational data access from the RAG service while removing extra intent-classification LLM round-trips and preventing FastAPI event-loop stalls.
+- **Trade-offs & Scope Boundaries:** My contribution focused on the Next.js-to-FastAPI integration layer rather than the core RAG/ChromaDB pipeline or dashboard UI. The Next.js service lacks an automated test suite, and regex intent routing trades ad-hoc phrasing flexibility for speed and predictability.
